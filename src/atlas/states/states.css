@@ -1,0 +1,949 @@
+/* Fifty States: typography and geometry do the ornamental work. */
+.states-atlas {
+  --states-ink: #172d43;
+  --states-muted: #475d70;
+  --states-accent: #244c70;
+  --states-rule: #a8b3b6;
+  --states-paper: #f8f5ed;
+  --states-ocean: #e5edf1;
+  --states-serif: Iowan Old Style, Baskerville, Georgia, serif;
+  --states-mono: var(--atlas-mono, ui-monospace, monospace);
+  --states-sans: var(--atlas-sans, system-ui, sans-serif);
+  color: var(--states-ink);
+  font-family: var(--states-sans);
+  margin-inline: auto;
+  width: min(100% - clamp(24px, 8vw, 144px), 1392px);
+  padding-bottom: clamp(48px, 8vw, 108px);
+}
+.states-atlas h1,
+.states-atlas h2,
+.states-atlas h3 {
+  color: inherit;
+}
+.states-atlas button,
+.states-atlas input {
+  font: inherit;
+}
+.states-atlas button {
+  cursor: pointer;
+}
+.states-atlas :where(button, input, a, [tabindex]):focus-visible {
+  outline: 2px solid #a63b18;
+  outline-offset: 4px;
+}
+.states-atlas button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.states-overline {
+  color: var(--states-muted);
+  font: 650 0.69rem/1.45 var(--states-mono);
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+.states-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 22%);
+  align-items: end;
+  gap: clamp(24px, 7vw, 124px);
+  padding: clamp(31px, 4.5vw, 80px) 0 clamp(29px, 4.3vw, 63px);
+  border-bottom: 1px solid var(--states-rule);
+}
+.states-intro > div:first-child .states-overline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.states-intro > div:first-child .states-overline span {
+  color: var(--states-ink);
+}
+.states-intro .states-overline i {
+  display: inline-block;
+  width: 19px;
+  height: 1px;
+  background: var(--states-rule);
+}
+.states-intro h1 {
+  margin: 10px 0 11px;
+  font: 400 clamp(4.15rem, 10.2vw, 9.75rem) / 0.88 var(--states-serif);
+  letter-spacing: -0.077em;
+  white-space: nowrap;
+}
+.states-intro h1 em {
+  color: var(--states-accent);
+  font-weight: 400;
+}
+.states-deck {
+  margin: 13px 0 0;
+  color: var(--states-muted);
+  font-size: clamp(0.9rem, 1.5vw, 1.12rem);
+  max-width: 38ch;
+  line-height: 1.45;
+}
+.states-coverage {
+  padding: 0 0 0 clamp(14px, 2.9vw, 43px);
+  border-inline-start: 1px solid var(--states-rule);
+  min-width: 0;
+}
+.states-coverage-numeral {
+  display: block;
+  font: 400 clamp(3rem, 7.2vw, 7.25rem) / 1 var(--states-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.085em;
+  white-space: nowrap;
+  margin-block: 2px 5px;
+}
+.states-coverage-numeral span {
+  font: 550 clamp(0.75rem, 1.75vw, 1.5rem) / 1 var(--states-mono);
+  letter-spacing: -0.04em;
+  color: var(--states-muted);
+  margin-left: 0.6em;
+}
+.states-coverage-tail {
+  display: grid;
+  gap: 2px;
+  color: var(--states-muted);
+  font-size: 0.76rem;
+}
+.states-coverage-tail strong {
+  color: var(--states-ink);
+  font-size: 0.86rem;
+}
+
+.states-chart {
+  padding-top: 12px;
+}
+.states-chart-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.states-chart-controls h2 {
+  margin: 0;
+  font: 400 clamp(1.35rem, 2.35vw, 2.45rem) / 1.1 var(--states-serif);
+  letter-spacing: -0.045em;
+}
+.states-chart-controls h2 span {
+  color: var(--states-muted);
+  font: 600 0.68rem/1 var(--states-mono);
+  vertical-align: 0.25em;
+  letter-spacing: 0;
+  margin-right: 4px;
+}
+.states-chart-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.states-chart-tools > button,
+.states-search,
+.states-section-heading > button,
+.states-log-tools button,
+.states-empty button {
+  border: 1px solid var(--states-rule);
+  background: transparent;
+  color: var(--states-ink);
+  min-height: 44px;
+}
+.states-chart-tools > button,
+.states-section-heading > button,
+.states-log-tools button,
+.states-empty button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.states-chart-tools > button:is(:hover, [aria-pressed='true']),
+.states-section-heading > button:hover,
+.states-log-tools button:hover,
+.states-empty button:hover {
+  background: #dde8ee;
+}
+.states-chart-tools > button[aria-pressed='true'] {
+  border-color: var(--states-accent);
+}
+.states-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--states-muted);
+}
+.states-search:focus-within {
+  outline: 2px solid #a63b18;
+  outline-offset: 2px;
+}
+.states-search input,
+.states-search input:focus-visible {
+  border: 0;
+  min-width: 0;
+  width: clamp(90px, 14vw, 200px);
+  outline: none;
+  color: var(--states-ink);
+  font-size: 0.84rem;
+  padding-block: 10px;
+  background: transparent;
+}
+.states-search input::placeholder {
+  color: var(--states-muted);
+  opacity: 1;
+}
+.states-filter-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 9px 1px 12px;
+  background: #dfe8ed;
+  color: var(--states-ink);
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+.states-filter-summary button {
+  border: 0;
+  background: transparent;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.states-chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 22%);
+  align-items: stretch;
+  border: 1px solid var(--states-rule);
+}
+.states-plate {
+  min-width: 0;
+  margin: 0;
+  background: var(--states-ocean);
+}
+.states-plate-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 12px 15px;
+  color: var(--states-ink);
+  border-bottom: 1px solid var(--states-rule);
+  font: 650 0.63rem/1.3 var(--states-mono);
+  letter-spacing: 0.13em;
+}
+.states-visual {
+  position: relative;
+}
+.states-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 975/610;
+}
+.states-ocean-annotations {
+  fill: #526a7f;
+  font: 600 11px/1 var(--states-mono);
+  letter-spacing: 3px;
+  opacity: 0.9;
+}
+.states-ocean-annotations path {
+  fill: none;
+  stroke: #637d91;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.55;
+}
+.states-shape {
+  fill: #d0dbe3;
+  stroke: #48647b;
+  stroke-width: 0.84;
+  cursor: pointer;
+  transition:
+    fill 0.18s ease,
+    opacity 0.18s ease;
+}
+.states-shape.is-visited {
+  fill: url('#states-stamp-lines');
+  stroke: #91a7b8;
+  stroke-width: 0.96;
+}
+.states-shape.is-muted {
+  opacity: 0.29;
+}
+.states-shape:hover,
+.states-shape:focus-visible {
+  opacity: 1;
+  outline: none;
+  stroke: #8e371f;
+  stroke-width: 4;
+}
+.states-overlay {
+  pointer-events: none;
+}
+.states-map-label {
+  fill: #233b52;
+  font: bold 15px/1 var(--states-mono);
+  letter-spacing: 0.05em;
+}
+.states-map-label.is-visited {
+  fill: #fffefa;
+}
+.states-map-label.is-muted {
+  opacity: 0.38;
+}
+.states-selected-outline,
+.states-hover-outline {
+  fill: none;
+  stroke: #77290d;
+  stroke-width: 2.6;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.states-hover-outline {
+  stroke: #965032;
+  stroke-width: 1.4;
+}
+.states-compass {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  color: #2f4b63;
+  pointer-events: none;
+  font: 650 11px/1 var(--states-mono);
+}
+.states-map-peek {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  max-width: 76%;
+  background: #f8f5ed;
+  color: var(--states-ink);
+  border: 1px solid #6e8292;
+  pointer-events: none;
+  font-size: 0.74rem;
+}
+.states-map-peek span {
+  color: var(--states-muted);
+}
+.states-atlantic {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 10px 7px;
+}
+.states-atlantic > span {
+  padding: 4px 7px 4px 5px;
+  font: 650 0.62rem/1.3 var(--states-mono);
+  color: var(--states-muted);
+  letter-spacing: 0.13em;
+}
+.states-atlantic > button {
+  border: 1px solid #899da9;
+  background: #e9eff2;
+  color: var(--states-ink);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  font: 650 0.75rem/1 var(--states-mono);
+}
+.states-atlantic > button.is-visited {
+  background: #294968;
+  color: #fffefa;
+}
+.states-atlantic > button[aria-pressed='true'] {
+  border: 2px solid #8e371f;
+  box-shadow: inset 0 0 0 1px #fffefa;
+}
+.states-map-caption {
+  display: flex;
+  gap: 9px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 10px 15px;
+  border-top: 1px solid var(--states-rule);
+  color: var(--states-ink);
+  font: 500 0.72rem/1.35 var(--states-sans);
+}
+.states-map-caption div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.states-swatch {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #48647b;
+  display: inline-block;
+  background: #d0dbe3;
+}
+.states-swatch:not(:first-child) {
+  margin-left: 7px;
+}
+.states-swatch.is-visited {
+  background: repeating-linear-gradient(115deg, #294968 0 2px, #5d7990 2px 3px, #294968 3px 5px);
+}
+.states-swatch.is-selected {
+  background: transparent;
+  border: 2px solid #77290d;
+}
+.states-chart-source {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 15px;
+  border-bottom: 1px solid var(--states-rule);
+  margin-bottom: 3px;
+  padding: 11px 1px;
+  color: var(--states-muted);
+  font: 650 0.59rem/1.4 var(--states-mono);
+  letter-spacing: 0.07em;
+}
+
+.states-details {
+  min-width: 0;
+  border-left: 1px solid var(--states-rule);
+  background: var(--states-paper);
+  padding: clamp(14px, 2vw, 29px);
+  display: flex;
+  flex-direction: column;
+}
+.states-details-content {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding-top: clamp(24px, 4vw, 62px);
+  padding-bottom: 27px;
+}
+.states-seal {
+  border: 1px solid #7e8d99;
+  outline: 1px dashed #7e8d99;
+  outline-offset: 4px;
+  width: min(104px, 80%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 6px 0 4px 6px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  color: var(--states-muted);
+}
+.states-seal.is-visited {
+  color: var(--states-accent);
+  border-color: #426584;
+  outline-color: #426584;
+}
+.states-seal span {
+  font: 700 0.49rem/1.1 var(--states-mono);
+  letter-spacing: 0.11em;
+}
+.states-seal strong {
+  font: 540 2rem/0.96 var(--states-serif);
+  letter-spacing: -0.05em;
+}
+.states-details-region {
+  font: 650 0.68rem/1.3 var(--states-mono);
+  color: var(--states-muted);
+  letter-spacing: 0.04em;
+  margin: 5px 0 3px;
+}
+.states-details h3 {
+  font: 400 clamp(1.85rem, 3.1vw, 3.5rem) / 0.96 var(--states-serif);
+  letter-spacing: -0.05em;
+  margin: 0 0 11px;
+  overflow-wrap: anywhere;
+}
+.states-status-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  margin: 0;
+  color: var(--states-muted);
+}
+.states-status-text span {
+  color: var(--states-accent);
+  font-weight: 750;
+}
+.states-primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  background: #244c70;
+  color: #fffdfa;
+  border: 1px solid #244c70;
+  padding: 7px 8px;
+  font-size: 0.8rem !important;
+  font-weight: 650 !important;
+}
+.states-primary:hover {
+  background: #142e49;
+}
+.states-index-jump {
+  margin-top: auto;
+  border-top: 1px solid var(--states-rule);
+  padding: 8px 0 0;
+  min-height: 44px;
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.states-regions,
+.states-passport {
+  margin-top: clamp(43px, 7.8vw, 108px);
+}
+.states-section-heading {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+.states-section-heading h2 {
+  margin: 3px 0 0;
+  font: 400 clamp(2.4rem, 6vw, 5.75rem) / 0.98 var(--states-serif);
+  letter-spacing: -0.07em;
+}
+.states-section-heading > p {
+  margin: 0 0 3px;
+  color: var(--states-muted);
+  font-size: 0.82rem;
+}
+.states-region-lines {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--states-rule);
+  border-bottom: 1px solid var(--states-rule);
+}
+.states-region-lines button {
+  border: 0;
+  border-left: 1px solid var(--states-rule);
+  min-width: 0;
+  padding: 13px clamp(11px, 2.2vw, 23px) 15px;
+  display: grid;
+  text-align: left;
+  align-content: start;
+  gap: 8px;
+  background: transparent;
+}
+.states-region-lines button:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.states-region-lines button[aria-pressed='true'],
+.states-region-lines button:hover {
+  background: #dce6ec;
+}
+.states-region-index {
+  color: var(--states-muted);
+  font: 650 0.63rem/1.15 var(--states-mono);
+  letter-spacing: 0.11em;
+}
+.states-region-name {
+  font: 400 clamp(1.05rem, 2.5vw, 2.15rem) / 1.13 var(--states-serif);
+  letter-spacing: -0.03em;
+}
+.states-region-bar {
+  height: 6px;
+  background: linear-gradient(90deg, #294968 var(--region-limit), #d9e0e4 var(--region-limit));
+}
+.states-region-tally {
+  font: 400 1.34rem/1.1 var(--states-serif);
+}
+.states-region-tally span {
+  font: 600 0.74rem/1 var(--states-mono);
+  color: var(--states-muted);
+}
+.states-milestone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  border-bottom: 1px solid var(--states-rule);
+  padding: 11px 0;
+}
+.states-milestone p {
+  margin: 0;
+  font: 400 1.25rem/1.2 var(--states-serif);
+}
+
+.states-index {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: clamp(12px, 2vw, 24px);
+  border-bottom: 1px solid var(--states-rule);
+}
+.states-index li {
+  border-top: 1px solid var(--states-rule);
+}
+.states-index button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  width: 100%;
+  gap: 7px;
+  align-items: center;
+  text-align: left;
+  min-height: 60px;
+  padding: 7px 5px 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--states-ink);
+}
+.states-index button[aria-pressed='true'],
+.states-index button:hover {
+  background: #e4ecf1;
+}
+.states-index-code {
+  display: grid;
+  place-items: center;
+  border: 1px solid #8596a2;
+  width: 33px;
+  min-height: 33px;
+  color: var(--states-muted);
+  font: 700 0.77rem/1 var(--states-mono);
+}
+.states-index button strong {
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.15;
+  display: block;
+}
+.states-index button small {
+  font-size: 0.68rem;
+  color: var(--states-muted);
+}
+.states-index-open {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #62778a;
+  border-radius: 50%;
+  justify-self: center;
+}
+.states-empty {
+  padding: 25px 0;
+  border-block: 1px solid var(--states-rule);
+}
+.states-log-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  color: var(--states-muted);
+}
+.states-log-tools p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.states-log-tools div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.states-confirm {
+  font-size: 0.82rem;
+}
+.states-confirm span {
+  max-width: 37ch;
+}
+
+@media (max-width: 980px) {
+  .states-chart-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(194px, 26%);
+  }
+  .states-details-content {
+    padding-top: 24px;
+  }
+  .states-map-caption {
+    font-size: 0.69rem;
+  }
+}
+@media (max-width: 740px) {
+  .states-intro {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .states-intro h1 {
+    font-size: clamp(3.5rem, 12vw, 5.95rem);
+    margin-top: 7px;
+  }
+  .states-coverage {
+    padding-inline-start: 12px;
+  }
+  .states-coverage .states-overline {
+    max-width: 14ch;
+  }
+  .states-coverage-numeral {
+    font-size: clamp(2.3rem, 8.6vw, 4rem);
+  }
+  .states-coverage-numeral span {
+    font-size: 0.75rem;
+    margin-left: 0.35em;
+  }
+  .states-coverage-tail {
+    font-size: 0.62rem;
+  }
+  .states-coverage-tail strong {
+    font-size: 0.72rem;
+  }
+  .states-chart-grid {
+    display: block;
+  }
+  .states-details {
+    border-left: 0;
+    border-top: 1px solid var(--states-rule);
+    padding: 15px;
+  }
+  .states-details-content {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: 12px 0;
+    gap: 11px 18px;
+  }
+  .states-details-content > .states-primary {
+    grid-column: 1/-1;
+  }
+  .states-details h3 {
+    font-size: clamp(1.85rem, 7.5vw, 2.8rem);
+  }
+  .states-seal {
+    width: 72px;
+  }
+  .states-seal strong {
+    font-size: 1.65rem;
+  }
+  .states-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .states-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-block: 24px 17px;
+  }
+  .states-intro h1 {
+    font-size: clamp(3.25rem, 14.1vw, 4.25rem);
+    margin: 6px 0 0;
+  }
+  .states-deck {
+    margin-top: 9px;
+    max-width: 31ch;
+  }
+  .states-coverage {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+    display: grid;
+    border-inline-start: 0;
+    border-top: 1px solid var(--states-rule);
+    padding: 8px 0 0;
+  }
+  .states-coverage .states-overline {
+    display: none;
+  }
+  .states-coverage-numeral {
+    font-size: 2.25rem;
+    margin: 0;
+  }
+  .states-coverage-tail {
+    border-inline-start: 1px solid var(--states-rule);
+    padding-left: 12px;
+  }
+  .states-chart-controls {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .states-chart-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .states-chart-tools > button {
+    font-size: 0.68rem;
+    gap: 4px;
+    padding: 6px;
+  }
+  .states-chart-tools > button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .states-search {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .states-search input {
+    width: 100%;
+    font-size: 0.75rem;
+  }
+  .states-search svg {
+    flex-shrink: 0;
+    width: 14px;
+  }
+  .states-plate-meta {
+    padding: 9px 8px;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+  }
+  .states-compass {
+    bottom: 8px;
+    right: 8px;
+    font-size: 8px;
+    gap: 0;
+  }
+  .states-compass svg {
+    width: 15px;
+    height: 15px;
+  }
+  .states-atlantic {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding-inline: 6px;
+  }
+  .states-atlantic > span {
+    grid-column: 1/-1;
+  }
+  .states-atlantic > button {
+    padding: 0;
+    min-width: 44px;
+  }
+  .states-map-caption {
+    padding: 8px;
+  }
+  .states-map-caption > span {
+    display: none;
+  }
+  .states-chart-source {
+    font-size: 0.55rem;
+  }
+  .states-region-lines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .states-region-lines button:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .states-region-lines button:nth-child(n + 3) {
+    border-top: 1px solid var(--states-rule);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .states-atlas *,
+  .states-atlas *::before,
+  .states-atlas *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Review pass 1: map-first desktop fold and a balanced key. */
+@media (min-width: 741px) {
+  .states-intro {
+    padding-block: clamp(27px, 3vw, 54px) clamp(22px, 2.6vw, 43px);
+  }
+  .states-atlas .states-intro h1 {
+    font-size: clamp(4.15rem, 8.9vw, 8.6rem);
+  }
+}
+.states-atlantic {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(30px, 44px));
+  gap: 3px;
+}
+.states-atlantic > span {
+  grid-column: 1/-1;
+}
+@media (max-width: 500px) {
+  .states-atlantic {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.states-pacific {
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+}
+@media (max-width: 550px) {
+  .states-pacific {
+    visibility: hidden;
+  }
+}
+
+/* Review pass 2: a two-tone engraving edge makes focus and selection legible on land and water. */
+.states-outline-keyline {
+  fill: none;
+  stroke: #fffefa;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.states-shape[aria-disabled='true'] {
+  cursor: default;
+}
+.states-shape[aria-disabled='true']:hover {
+  opacity: 0.29;
+  stroke-width: 0.84;
+  stroke: #48647b;
+}
+.states-atlantic button:disabled {
+  opacity: 0.44;
+}
+.states-source-mobile {
+  display: none;
+}
+@media (max-width: 500px) {
+  .states-source-mobile {
+    display: block;
+  }
+}
+
+/* Review pass 3: the entire cartographic plate fits a short desktop, without clipping the insets. */
+@media (min-width: 1000px) {
+  .states-svg {
+    height: clamp(365px, 49vh, 550px);
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .states-visual {
+    background-image:
+      linear-gradient(to right, #55738d16 1px, transparent 1px),
+      linear-gradient(to bottom, #55738d16 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .states-svg > rect {
+    visibility: hidden;
+  }
+  .states-details-content {
+    padding-top: clamp(24px, 3vw, 46px);
+  }
+}

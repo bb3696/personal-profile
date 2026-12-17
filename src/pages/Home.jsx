@@ -1,9 +1,10 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AvatarCard from '../components/AvatarCard';
 import TopNav from '../components/TopNav';
+import FolioIndex from '../atlas/FolioIndex';
 import { useInteractiveBackground } from '../hooks/useInteractiveBackground';
 import '../css/Home.css';
 
@@ -13,6 +14,7 @@ const techNotes = ['Java', 'Spring Boot', 'React', 'JavaScript', 'REST APIs', 'R
 
 function Home() {
   useInteractiveBackground();
+  const reducedMotion = useReducedMotion();
 
   return (
     <main className="about-page">
@@ -20,7 +22,7 @@ function Home() {
 
       <MotionSection
         className="about-shell"
-        initial={{ opacity: 0, y: 18 }}
+        initial={reducedMotion ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, ease: 'easeOut' }}
         aria-labelledby="about-title"
@@ -56,6 +58,7 @@ function Home() {
 
         <AvatarCard />
       </MotionSection>
+      <FolioIndex />
     </main>
   );
 }

@@ -5,7 +5,8 @@ import { createUsMapPath, isStateSelected, US_MAP_HEIGHT, US_MAP_WIDTH } from '.
 import '../css/PrintView.css';
 
 function StatesPrintView({ visitedStateNames = [], selectedIds = [], geoList = null }) {
-  const visitedCount = visitedStateNames.length;
+  const hasDistrict = visitedStateNames.includes('District of Columbia');
+  const visitedCount = visitedStateNames.filter((name) => name !== 'District of Columbia').length;
   const { projection, path } = useMemo(
     () => createUsMapPath(geoList || []),
     [geoList],
@@ -31,18 +32,18 @@ function StatesPrintView({ visitedStateNames = [], selectedIds = [], geoList = n
       <div className="print-header">
         <h1 className="print-title">U.S. States I've Visited</h1>
         <p className="print-subtitle">
-          {visitedCount} out of 50 States
+          {visitedCount} out of 50 States{hasDistrict ? ' · plus Washington, DC' : ''}
         </p>
         <p className="print-date">Generated on {date}</p>
       </div>
 
       <div className="print-content">
-        {visitedCount === 0 ? (
+        {visitedStateNames.length === 0 ? (
           <p className="print-empty">No states visited yet.</p>
         ) : (
           <div className="print-states-list">
             <p className="print-states-count">
-              I have visited <strong>{visitedCount}</strong> {visitedCount === 1 ? 'state' : 'states'} across the United States.
+              I have visited <strong>{visitedCount}</strong> {visitedCount === 1 ? 'state' : 'states'} across the United States{hasDistrict ? ', plus the District of Columbia' : ''}.
             </p>
             {geoList && geoList.length > 0 && (
               <div className="print-map-wrapper">
