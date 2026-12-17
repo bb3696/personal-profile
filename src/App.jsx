@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './css/App.css';
 import './css/animation.css';
 import Footer from './components/Footer';
+import RouteEffects from './components/RouteEffects';
 
 const basename = import.meta.env.BASE_URL === '/' ? '/' : import.meta.env.BASE_URL.replace(/\/$/, '');
 const Home = lazy(() => import('./pages/Home'));
@@ -13,6 +14,7 @@ const USMap = lazy(() => import('./pages/USMap'));
 function App() {
   return (
     <BrowserRouter basename={basename}>
+      <RouteEffects />
       <Suspense
         fallback={(
           <main className="route-fallback" aria-live="polite">
@@ -26,8 +28,8 @@ function App() {
           <Route path="/parks" element={<Parks />} />
           <Route path="/usmap" element={<USMap />} />
         </Routes>
+        <Footer />
       </Suspense>
-      <Footer />
     </BrowserRouter>
   );
 }

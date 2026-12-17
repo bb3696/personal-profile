@@ -4,12 +4,12 @@ import { getParkThumbnailPath } from '../utils/parkImages';
 import { isParkVisited } from '../hooks/useVisitedParks';
 import '../css/PrintView.css';
 
-function ParksPrintView() {
+function ParksPrintView({ visitedParks } = {}) {
   const parkPrintItems = useMemo(() => PARK_NAMES.map((name) => ({
-    image: getParkThumbnailPath(name),
+    image: name === 'Chiricahua' ? `${import.meta.env.BASE_URL}thumbnails/Chiricahua_National_Monument.jpg` : getParkThumbnailPath(name),
     name,
-    visited: isParkVisited(name),
-  })), []);
+    visited: visitedParks ? visitedParks.has(name) : isParkVisited(name),
+  })), [visitedParks]);
   const visitedCount = parkPrintItems.filter((park) => park.visited).length;
   const totalParks = PARK_NAMES.length;
   const date = useMemo(() => new Date().toLocaleDateString('en-US', {

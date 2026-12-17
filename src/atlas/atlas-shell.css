@@ -1,0 +1,191 @@
+@font-face {
+  font-family: Newsreader Atlas;
+  src: url('../assets/type/newsreader-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader Atlas;
+  src: url('../assets/type/newsreader-latin-italic-variable.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+.atlas-shell,
+.folio-index {
+  --atlas-ink: #1f2f29;
+  --atlas-paper: #f6f4eb;
+  --atlas-muted: #59655b;
+  --atlas-rule: #c8c8b8;
+  --atlas-accent: #95442e;
+  --atlas-serif: 'Newsreader Atlas', Georgia, 'Times New Roman', serif;
+  --atlas-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --atlas-sans: Inter, system-ui, sans-serif;
+  color: var(--atlas-ink);
+  font-family: var(--atlas-sans);
+}
+.atlas-shell--states {
+  --atlas-ink: #172b3c;
+  --atlas-paper: #f7f4ea;
+  --atlas-muted: #52616c;
+  --atlas-rule: #cdcabc;
+  --atlas-accent: #294e73;
+}
+.atlas-shell {
+  min-width: 0;
+  width: 100%;
+  background: var(--atlas-paper);
+}
+.atlas-body {
+  min-width: 0;
+  outline: none;
+}
+.atlas-masthead {
+  position: relative;
+  z-index: 3;
+  border-bottom: 1px solid var(--atlas-rule);
+  background: var(--atlas-paper);
+}
+.atlas-masthead__inner {
+  width: min(1640px, calc(100% - 2 * clamp(22px, 4.15vw, 82px)));
+  min-height: 72px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.atlas-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--atlas-ink);
+  flex-shrink: 0;
+  line-height: 1.04;
+}
+.atlas-brand > span {
+  font: 600 18px/1 var(--atlas-serif);
+  letter-spacing: -0.02em;
+}
+.atlas-brand__imprint {
+  display: block;
+  font: 500 9px/1.25 var(--atlas-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.atlas-compass {
+  flex: none;
+  color: var(--atlas-ink);
+}
+.atlas-running-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font: 500 10px/1.4 var(--atlas-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--atlas-muted);
+}
+.atlas-running-head i {
+  display: block;
+  width: 25px;
+  height: 1px;
+  background: var(--atlas-rule);
+}
+.atlas-mastnav {
+  display: flex;
+  gap: clamp(8px, 2vw, 32px);
+  align-items: center;
+}
+.atlas-mastnav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  font: 550 13px/1.15 var(--atlas-sans);
+  color: var(--atlas-muted);
+}
+.atlas-mastnav a[aria-current='page'] {
+  color: var(--atlas-ink);
+  font-weight: 700;
+}
+.atlas-mastnav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 2px;
+  right: 2px;
+  height: 2px;
+  background: var(--atlas-accent);
+}
+.atlas-shell :where(button, a, input, select, summary, [tabindex]):focus-visible,
+.folio-index a:focus-visible {
+  outline: 3px solid #a64420;
+  outline-offset: 3px;
+}
+.atlas-skip {
+  position: fixed;
+  z-index: 999;
+  top: 8px;
+  left: 12px;
+  color: white;
+  background: #172b27;
+  padding: 12px 18px;
+  transform: translateY(-160%);
+}
+.atlas-skip:focus-visible {
+  transform: none;
+  color: white;
+}
+@media (max-width: 700px) {
+  .atlas-running-head {
+    display: none;
+  }
+  .atlas-masthead__inner {
+    min-height: 59px;
+    width: calc(100% - 36px);
+  }
+  .atlas-compass {
+    width: 28px;
+    height: 28px;
+  }
+  .atlas-brand {
+    gap: 7px;
+  }
+  .atlas-brand > span {
+    font-size: 17px;
+  }
+  .atlas-mastnav {
+    gap: 7px;
+  }
+  .atlas-mastnav a {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within,
+  html {
+    scroll-behavior: auto;
+  }
+  .atlas-shell *,
+  .atlas-shell *::before,
+  .atlas-shell *::after,
+  .folio-index *,
+  .folio-index *::before,
+  .folio-index *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  .atlas-masthead,
+  .atlas-skip {
+    display: none;
+  }
+}

@@ -6,7 +6,7 @@
   width: min(var(--layout-wide), calc(100% - (var(--page-pad) * 2)));
   margin: auto auto 0;
   padding: 20px 0 28px;
-  color: var(--color-subtle);
+  color: #625f57;
   font-size: 0.86rem;
   font-weight: 600;
   text-align: center;
