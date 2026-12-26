@@ -11,8 +11,6 @@
   --states-sans: var(--atlas-sans, system-ui, sans-serif);
   color: var(--states-ink);
   font-family: var(--states-sans);
-  margin-inline: auto;
-  width: min(100% - clamp(24px, 8vw, 144px), 1392px);
   padding-bottom: clamp(48px, 8vw, 108px);
 }
 .states-atlas h1,
@@ -43,10 +41,10 @@
 }
 .states-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 22%);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 24%);
   align-items: end;
   gap: clamp(24px, 7vw, 124px);
-  padding: clamp(31px, 4.5vw, 80px) 0 clamp(29px, 4.3vw, 63px);
+  padding-block: clamp(27px, 3vw, 54px) clamp(22px, 2.6vw, 43px);
   border-bottom: 1px solid var(--states-rule);
 }
 .states-intro > div:first-child .states-overline {
@@ -65,7 +63,7 @@
 }
 .states-intro h1 {
   margin: 10px 0 11px;
-  font: 400 clamp(4.15rem, 10.2vw, 9.75rem) / 0.88 var(--states-serif);
+  font: 400 clamp(4.15rem, 8.9vw, 8.6rem) / 0.96 var(--states-serif);
   letter-spacing: -0.077em;
   white-space: nowrap;
 }
@@ -180,12 +178,11 @@
   outline: 2px solid #a63b18;
   outline-offset: 2px;
 }
-.states-search input,
-.states-search input:focus-visible {
+.states-search input:focus-visible { outline: none; }
+.states-search input {
   border: 0;
   min-width: 0;
-  width: clamp(90px, 14vw, 200px);
-  outline: none;
+  width: clamp(145px, 14vw, 200px);
   color: var(--states-ink);
   font-size: 0.84rem;
   padding-block: 10px;
@@ -216,7 +213,7 @@
 
 .states-chart-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 22%);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 24%);
   align-items: stretch;
   border: 1px solid var(--states-rule);
 }
@@ -228,7 +225,8 @@
 .states-plate-meta {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
   gap: 5px 12px;
   padding: 12px 15px;
   color: var(--states-ink);
@@ -259,6 +257,7 @@
   opacity: 0.55;
 }
 .states-shape {
+  -webkit-tap-highlight-color: transparent;
   fill: #d0dbe3;
   stroke: #48647b;
   stroke-width: 0.84;
@@ -274,13 +273,11 @@
 }
 .states-shape.is-muted {
   opacity: 0.29;
+  pointer-events: none;
 }
-.states-shape:hover,
-.states-shape:focus-visible {
-  opacity: 1;
+/* SVG focus follows the state boundary in the overlay, including after pointer exit. */
+.states-atlas .states-shape:focus {
   outline: none;
-  stroke: #8e371f;
-  stroke-width: 4;
 }
 .states-overlay {
   pointer-events: none;
@@ -297,6 +294,7 @@
   opacity: 0.38;
 }
 .states-selected-outline,
+.states-focus-outline,
 .states-hover-outline {
   fill: none;
   stroke: #77290d;
@@ -307,6 +305,11 @@
 .states-hover-outline {
   stroke: #965032;
   stroke-width: 1.4;
+}
+.states-focus-outline {
+  stroke: #052f55;
+  stroke-width: 3;
+  stroke-dasharray: 5 3;
 }
 .states-compass {
   position: absolute;
@@ -321,32 +324,20 @@
   font: 650 11px/1 var(--states-mono);
 }
 .states-map-peek {
-  position: absolute;
-  left: 50%;
-  bottom: 9%;
-  transform: translateX(-50%);
-  z-index: 1;
-  padding: 7px 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px 12px;
-  flex-wrap: wrap;
-  max-width: 76%;
-  background: #f8f5ed;
-  color: var(--states-ink);
-  border: 1px solid #6e8292;
-  pointer-events: none;
-  font-size: 0.74rem;
-}
-.states-map-peek span {
+  text-align: right;
+  font: 500 .8rem/1.35 var(--states-sans);
+  letter-spacing: normal;
   color: var(--states-muted);
 }
+.states-map-peek strong { color: var(--states-ink); }
 .states-atlantic {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto repeat(9, minmax(44px, 54px));
+  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 3px;
-  padding: 3px 10px 7px;
+  gap: 5px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--states-rule);
 }
 .states-atlantic > span {
   padding: 4px 7px 4px 5px;
@@ -361,8 +352,9 @@
   min-width: 44px;
   min-height: 44px;
   padding: 2px;
-  font: 650 0.75rem/1 var(--states-mono);
+  font: 650 0.82rem/1 var(--states-mono);
 }
+.states-atlantic > button:enabled:hover { border-color: var(--states-ink); }
 .states-atlantic > button.is-visited {
   background: #294968;
   color: #fffefa;
@@ -418,6 +410,7 @@
 }
 
 .states-details {
+  container-type: inline-size;
   min-width: 0;
   border-left: 1px solid var(--states-rule);
   background: var(--states-paper);
@@ -429,7 +422,7 @@
   display: grid;
   align-content: start;
   gap: 14px;
-  padding-top: clamp(24px, 4vw, 62px);
+  padding-top: clamp(24px, 3vw, 46px);
   padding-bottom: 27px;
 }
 .states-seal {
@@ -466,7 +459,7 @@
   margin: 5px 0 3px;
 }
 .states-details h3 {
-  font: 400 clamp(1.85rem, 3.1vw, 3.5rem) / 0.96 var(--states-serif);
+  font: 400 clamp(1.6rem, 15cqi, 2.8rem) / 1.06 var(--states-serif);
   letter-spacing: -0.05em;
   margin: 0 0 11px;
   overflow-wrap: anywhere;
@@ -483,7 +476,7 @@
   color: var(--states-accent);
   font-weight: 750;
 }
-.states-primary {
+.states-atlas .states-primary {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -492,8 +485,8 @@
   color: #fffdfa;
   border: 1px solid #244c70;
   padding: 7px 8px;
-  font-size: 0.8rem !important;
-  font-weight: 650 !important;
+  font-size: 0.8rem;
+  font-weight: 650;
 }
 .states-primary:hover {
   background: #142e49;
@@ -552,7 +545,6 @@
 }
 .states-region-lines button:first-child {
   border-left: 0;
-  padding-left: 0;
 }
 .states-region-lines button[aria-pressed='true'],
 .states-region-lines button:hover {
@@ -612,7 +604,8 @@
   align-items: center;
   text-align: left;
   min-height: 60px;
-  padding: 7px 5px 7px 0;
+  height: 100%;
+  padding: 7px 5px;
   border: 0;
   background: transparent;
   color: var(--states-ink);
@@ -635,6 +628,7 @@
   font-weight: 650;
   line-height: 1.15;
   display: block;
+  overflow-wrap: anywhere;
 }
 .states-index button small {
   font-size: 0.68rem;
@@ -677,261 +671,24 @@
   max-width: 37ch;
 }
 
-@media (max-width: 980px) {
-  .states-chart-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(194px, 26%);
-  }
-  .states-details-content {
-    padding-top: 24px;
-  }
-  .states-map-caption {
-    font-size: 0.69rem;
-  }
-}
-@media (max-width: 740px) {
-  .states-intro {
-    gap: 12px;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .states-intro h1 {
-    font-size: clamp(3.5rem, 12vw, 5.95rem);
-    margin-top: 7px;
-  }
-  .states-coverage {
-    padding-inline-start: 12px;
-  }
-  .states-coverage .states-overline {
-    max-width: 14ch;
-  }
-  .states-coverage-numeral {
-    font-size: clamp(2.3rem, 8.6vw, 4rem);
-  }
-  .states-coverage-numeral span {
-    font-size: 0.75rem;
-    margin-left: 0.35em;
-  }
-  .states-coverage-tail {
-    font-size: 0.62rem;
-  }
-  .states-coverage-tail strong {
-    font-size: 0.72rem;
-  }
-  .states-chart-grid {
-    display: block;
-  }
-  .states-details {
-    border-left: 0;
-    border-top: 1px solid var(--states-rule);
-    padding: 15px;
-  }
-  .states-details-content {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    padding: 12px 0;
-    gap: 11px 18px;
-  }
-  .states-details-content > .states-primary {
-    grid-column: 1/-1;
-  }
-  .states-details h3 {
-    font-size: clamp(1.85rem, 7.5vw, 2.8rem);
-  }
-  .states-seal {
-    width: 72px;
-  }
-  .states-seal strong {
-    font-size: 1.65rem;
-  }
-  .states-index {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 500px) {
-  .states-intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 13px;
-    padding-block: 24px 17px;
-  }
-  .states-intro h1 {
-    font-size: clamp(3.25rem, 14.1vw, 4.25rem);
-    margin: 6px 0 0;
-  }
-  .states-deck {
-    margin-top: 9px;
-    max-width: 31ch;
-  }
-  .states-coverage {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 8px 12px;
-    display: grid;
-    border-inline-start: 0;
-    border-top: 1px solid var(--states-rule);
-    padding: 8px 0 0;
-  }
-  .states-coverage .states-overline {
-    display: none;
-  }
-  .states-coverage-numeral {
-    font-size: 2.25rem;
-    margin: 0;
-  }
-  .states-coverage-tail {
-    border-inline-start: 1px solid var(--states-rule);
-    padding-left: 12px;
-  }
-  .states-chart-controls {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .states-chart-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 6px;
-  }
-  .states-chart-tools > button {
-    font-size: 0.68rem;
-    gap: 4px;
-    padding: 6px;
-  }
-  .states-chart-tools > button svg {
-    width: 14px;
-    height: 14px;
-  }
-  .states-search {
-    padding-inline: 7px;
-    gap: 4px;
-  }
-  .states-search input {
-    width: 100%;
-    font-size: 0.75rem;
-  }
-  .states-search svg {
-    flex-shrink: 0;
-    width: 14px;
-  }
-  .states-plate-meta {
-    padding: 9px 8px;
-    font-size: 0.55rem;
-    letter-spacing: 0.1em;
-  }
-  .states-compass {
-    bottom: 8px;
-    right: 8px;
-    font-size: 8px;
-    gap: 0;
-  }
-  .states-compass svg {
-    width: 15px;
-    height: 15px;
-  }
-  .states-atlantic {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    padding-inline: 6px;
-  }
-  .states-atlantic > span {
-    grid-column: 1/-1;
-  }
-  .states-atlantic > button {
-    padding: 0;
-    min-width: 44px;
-  }
-  .states-map-caption {
-    padding: 8px;
-  }
-  .states-map-caption > span {
-    display: none;
-  }
-  .states-chart-source {
-    font-size: 0.55rem;
-  }
-  .states-region-lines {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .states-region-lines button:nth-child(3) {
-    border-left: 0;
-    padding-left: 0;
-  }
-  .states-region-lines button:nth-child(n + 3) {
-    border-top: 1px solid var(--states-rule);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .states-atlas *,
-  .states-atlas *::before,
-  .states-atlas *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Review pass 1: map-first desktop fold and a balanced key. */
-@media (min-width: 741px) {
-  .states-intro {
-    padding-block: clamp(27px, 3vw, 54px) clamp(22px, 2.6vw, 43px);
-  }
-  .states-atlas .states-intro h1 {
-    font-size: clamp(4.15rem, 8.9vw, 8.6rem);
-  }
-}
-.states-atlantic {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(30px, 44px));
-  gap: 3px;
-}
-.states-atlantic > span {
-  grid-column: 1/-1;
-}
-@media (max-width: 500px) {
-  .states-atlantic {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-.states-pacific {
-  font-size: 9.5px;
-  letter-spacing: 1.6px;
-}
-@media (max-width: 550px) {
-  .states-pacific {
-    visibility: hidden;
-  }
-}
-
-/* Review pass 2: a two-tone engraving edge makes focus and selection legible on land and water. */
 .states-outline-keyline {
   fill: none;
   stroke: #fffefa;
-  stroke-width: 4.5;
+  stroke-width: 5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.states-shape[aria-disabled='true'] {
-  cursor: default;
-}
-.states-shape[aria-disabled='true']:hover {
-  opacity: 0.29;
-  stroke-width: 0.84;
-  stroke: #48647b;
-}
-.states-atlantic button:disabled {
-  opacity: 0.44;
-}
-.states-source-mobile {
-  display: none;
-}
-@media (max-width: 500px) {
-  .states-source-mobile {
-    display: block;
-  }
-}
+.states-pacific { font-size: 9.5px; letter-spacing: 1.6px; }
+.states-atlantic button:disabled { opacity: .44; }
+.states-source-mobile { display: none; }
+.states-details-empty { gap: 12px; }
+.states-details-empty h3 { margin: 0; }
+.states-map-caption > div { white-space: nowrap; }
+.states-map-caption > span { color: var(--states-muted); }
 
-/* Review pass 3: the entire cartographic plate fits a short desktop, without clipping the insets. */
-@media (min-width: 1000px) {
+@media (min-width: 901px) {
   .states-svg {
-    height: clamp(365px, 49vh, 550px);
-    width: 100%;
+    height: clamp(395px, 55vh, 605px);
     aspect-ratio: auto;
   }
   .states-visual {
@@ -940,10 +697,100 @@
       linear-gradient(to bottom, #55738d16 1px, transparent 1px);
     background-size: 40px 40px;
   }
-  .states-svg > rect {
-    visibility: hidden;
+  .states-svg > rect { visibility: hidden; }
+}
+@media (max-width: 990px) {
+  .states-index { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .states-map-label { font-size: 17px; }
+}
+@media (max-width: 900px) {
+  .states-search input { font-size: 16px; }
+  .states-intro { gap: 18px; grid-template-columns: minmax(0, 1fr) auto; }
+  .states-coverage { padding-inline-start: 18px; }
+  .states-coverage-numeral { font-size: clamp(2.5rem, 8vw, 4rem); }
+  .states-coverage-numeral span { font-size: .84rem; margin-left: .5em; }
+  .states-chart-grid { display: block; }
+  .states-details {
+    border-left: 0;
+    border-top: 1px solid var(--states-rule);
+    padding: 16px;
   }
   .states-details-content {
-    padding-top: clamp(24px, 3vw, 46px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px 0 16px;
+    gap: 12px 18px;
   }
+  .states-details-empty { grid-template-columns: 1fr; }
+  .states-details h3 { font-size: clamp(1.65rem, 5vw, 2.4rem); margin-bottom: 6px; }
+  .states-seal { width: 74px; }
+  .states-seal strong { font-size: 1.6rem; }
+}
+@media (max-width: 700px) {
+  .states-intro h1 { font-size: clamp(3.2rem, 10vw, 4.15rem); }
+  .states-coverage .states-overline { max-width: 14ch; }
+  .states-chart-controls { flex-direction: column; align-items: stretch; gap: 12px; }
+  .states-chart-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+  .states-chart-tools > button { gap: 5px; padding-inline: 9px; }
+  .states-search { min-width: 0; }
+  .states-search svg { flex: none; }
+  .states-search input { width: 100%; }
+  .states-atlantic {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px;
+  }
+  .states-atlantic > span {
+    padding: 0;
+    font-size: clamp(8px, 1.8vw, 10px);
+    letter-spacing: .03em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .states-map-caption { justify-content: center; text-align: center; padding: 10px 8px; }
+  .states-details-content:not(.states-details-empty) { grid-template-columns: auto minmax(0, 1fr); }
+  .states-details-content > .states-primary { grid-column: 1/-1; }
+  .states-details h3 { font-size: clamp(1.45rem, 7.1vw, 2.4rem); }
+  .states-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .states-region-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .states-region-lines button:nth-child(3) { border-left: 0; }
+  .states-region-lines button:nth-child(n + 3) { border-top: 1px solid var(--states-rule); }
+  .states-ocean-annotations text { display: none; }
+  .states-plate-title { display: none; }
+  .states-plate-meta { padding: 8px 10px; }
+  .states-compass { bottom: 8px; right: 8px; font-size: 9px; gap: 0; }
+  .states-compass svg { width: 15px; height: 15px; }
+  .states-map-label { font-size: 20px; letter-spacing: 0; }
+}
+@media (max-width: 540px) {
+  .states-intro { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 24px 16px; }
+  .states-intro h1 { font-size: clamp(3.25rem, 15vw, 4.5rem); margin: 8px 0 0; }
+  .states-deck { margin-top: 8px; max-width: 34ch; }
+  .states-coverage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--states-rule);
+    padding: 12px 0 0;
+  }
+  .states-coverage .states-overline { display: none; }
+  .states-coverage-numeral { font-size: 2.5rem; margin: 0; }
+  .states-coverage-tail { border-left: 1px solid var(--states-rule); padding-left: 12px; font-size: .72rem; }
+  .states-source-mobile { display: block; }
+  .states-chart-tools { grid-template-columns: 1fr 1fr; }
+  .states-search { grid-column: 1/-1; }
+  .states-map-peek { font-size: .74rem; }
+  .states-plate-meta > span:first-child { white-space: nowrap; }
+  .states-map-caption > span { display: none; }
+  .states-map-label { font-size: 22px; }
+  .states-chart-source { font-size: .62rem; letter-spacing: .02em; }
+}
+@media (max-width: 405px) {
+  .states-index { grid-template-columns: 1fr; }
+  .states-details { padding-inline: 12px; }
+  .states-details-content { column-gap: 14px; }
+  .states-section-heading { gap: 10px; }
+  .states-log-tools div { gap: 6px; }
+  .states-map-caption { font-size: .68rem; }
 }

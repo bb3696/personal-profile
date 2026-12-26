@@ -85,7 +85,7 @@ function ParkDossierImage({ name }) {
   return (
     <figure className="park-dossier-plate">
       {media ? (
-        <ParkPhoto media={media} sizes="(max-width: 720px) 44vw, (max-width: 1080px) 35vw, min(28vw, 440px)"
+        <ParkPhoto media={media} sizes="(max-width: 540px) 100vw, (max-width: 900px) 38vw, (max-width: 1080px) 33vw, min(26vw, 410px)"
           onError={() => setFailed(true)} />
       ) : (
         <img src={getParkThumbnailPath(name)} alt={`Illustration of ${name} National Park`} />
@@ -154,7 +154,7 @@ function ParkIndex({ parks, selectedName, visited, onSelect, sort, onSort }) {
   );
 }
 
-function ParkPassport({ ledger, selectPark }) {
+function ParkPassport({ ledger, selectPark, onPersonal }) {
   const [exportState, setExportState] = useState('');
   async function exportLog() {
     setExportState('preparing');
@@ -186,7 +186,7 @@ function ParkPassport({ ledger, selectPark }) {
           <button type="button" className="parks-outline-button" onClick={exportLog} disabled={exportState === 'preparing'}><Download size={16} aria-hidden="true" /> {exportState === 'preparing' ? 'Preparing PNG…' : 'Export PNG'}</button>
           {exportState === 'failed' && <p role="alert">PNG export failed. Please try again.</p>}
           {exportState === 'saved' && <span role="status" className="sr-only">PNG download started.</span>}
-          {ledger.isPreview ? <button type="button" className="parks-outline-button" onClick={() => ledger.setPreview(false)}>Switch to my log</button> : <details className="parks-log-options">
+          {ledger.isPreview ? <button type="button" className="parks-outline-button" onClick={onPersonal}>Switch to my log</button> : <details className="parks-log-options">
             <summary>Manage visit log</summary>
             <p>Visit changes are stored in this browser only.</p>
             <button type="button" onClick={ledger.addTony}>Add Tony’s {TONY_PARK_COUNT} parks</button>
@@ -252,6 +252,7 @@ export default function Parks() {
     setPreferredName(name);
     if (restoreMatches) setFilters(initialFilters);
     if (navigate) {
+      setZoom(1);
       window.cancelAnimationFrame(pendingFocus.current);
       pendingFocus.current = window.requestAnimationFrame(() => panelRef.current?.focus());
     }
@@ -259,6 +260,11 @@ export default function Parks() {
   const setFilter = (key, value) => {
     setZoom(1);
     setFilters((previous) => ({ ...previous, [key]: value, ...(key === 'region' ? { state: '' } : {}) }));
+  };
+  const switchLog = (preview) => {
+    if (selected) setPreferredName(selected.name);
+    ledger.setPreview(preview);
+    setFilter('status', '');
   };
 
   return (
@@ -275,21 +281,18 @@ export default function Parks() {
             <div><p className="parks-eyebrow">01 / The atlas</p><h2 id="park-atlas-title">Where the land changes.</h2></div>
             <p>Follow the markers from coast to coast. Select a park to see its location and log a visit.</p>
           </div>
-          <LogViews preview={ledger.isPreview} unsaved={!ledger.persisted} onChange={preview => {
-            ledger.setPreview(preview);
-            setFilter('status', '');
-          }} />
+          <LogViews preview={ledger.isPreview} unsaved={!ledger.persisted} onChange={switchLog} />
           <ParkFilterBar filters={filters} setFilter={setFilter} resultCount={matches.length} clearFilters={() => { setFilters(initialFilters); setZoom(1); }} />
           <div className="parks-atlas-spread">
             <ParkPlot parks={matches} selectedName={selected?.name} visited={ledger.visited} onSelect={selectPark} zoom={zoom} setZoom={setZoom} />
             <ParkDossier park={selected} visited={ledger.visited.has(selected?.name)} isPreview={ledger.isPreview}
-              onPersonal={() => { ledger.setPreview(false); setFilter('status', ''); setPreferredName(selected.name); }}
+              onPersonal={() => switchLog(false)}
               onToggle={name => { ledger.toggle(name); setFilter('status', ''); setPreferredName(name); }} panelRef={panelRef} />
           </div>
           <p className="parks-map-note">Markers are representative locations. Alaska, Hawai‘i, American Samoa and the U.S. Virgin Islands are inset at different scales.</p>
           <ParkIndex parks={matches} visited={ledger.visited} selectedName={selected?.name} onSelect={(name) => selectPark(name, true)} sort={filters.sort} onSort={(value) => setFilter('sort', value)} />
         </section>
-        <ParkPassport ledger={ledger} selectPark={(name) => selectPark(name, true, true)} />
+        <ParkPassport ledger={ledger} selectPark={(name) => selectPark(name, true, true)} onPersonal={() => switchLog(false)} />
         <ParkGallery selectPark={(name) => selectPark(name, true, true)} />
       </div>
     </AtlasShell>

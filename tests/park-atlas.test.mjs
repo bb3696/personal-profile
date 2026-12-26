@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { makeParkGeometry, territories } from '../src/atlas/parks/parkMapLayout.js';
+import { layoutParkMarkers, makeParkGeometry, territories } from '../src/atlas/parks/parkMapLayout.js';
 import { DEFAULT_VISITED, PARK_NAMES } from '../src/data/parkList.js';
 import { filterParkRows, formatCoordinates, parkRows, parkStates } from '../src/atlas/parks/parkModel.js';
 
@@ -50,6 +50,27 @@ test('reference coordinates use the correct hemispheres', () => {
   assert.equal(formatCoordinates(), '');
 });
 
+
+test('park targets do not overlap at any zoom and preserve the underlying projection', () => {
+  const topology = JSON.parse(readFileSync(new URL('../src/atlas/data/states-10m.json', import.meta.url)));
+  const { resolvedMarkers } = makeParkGeometry(topology);
+  const original = structuredClone(resolvedMarkers);
+  for (const zoom of [1, 1.6, 2.4]) {
+    const scale = Math.sqrt(zoom);
+    const positions = layoutParkMarkers(resolvedMarkers, scale);
+    for (const [name, marker] of positions) {
+      const origin = original.get(name);
+      assert.ok(Math.hypot(marker.x - origin.x, marker.y - origin.y) < 10, name);
+      assert.ok(marker.radius > 8, name);
+      for (const [otherName, other] of positions) {
+        if (name === otherName) continue;
+        const distance = scale * Math.hypot(marker.x - other.x, marker.y - other.y);
+        assert.ok(distance + 0.001 >= marker.radius + other.radius, `${name} / ${otherName}`);
+      }
+    }
+  }
+  assert.deepEqual(resolvedMarkers, original);
+});
 
 test('territory insets never enclose mainland, Alaska or Hawaiʻi park markers', () => {
   const topology = JSON.parse(readFileSync(new URL('../src/atlas/data/states-10m.json', import.meta.url)));

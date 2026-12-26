@@ -8,6 +8,40 @@ export const territories = [
   { id: '60', name: 'Am. Samoa', x: 537, y: 472, w: 127, h: 72, domain: [-171.25, -14.63, -169.38, -11.00] },
   { id: '78', name: 'U.S. Virgin Is.', x: 679, y: 472, w: 135, h: 72, domain: [-65.13, 17.55, -64.38, 18.55] },
 ];
+
+// Keep dense clusters selectable without changing the geographic coordinates.
+// Work in screen-facing SVG units so markers move back towards their locations on zoom.
+export function layoutParkMarkers(markers, zoom) {
+  const points = Array.from(markers, ([name, { x, y }]) => ({ name, x: x * zoom, y: y * zoom }));
+  const spacing = 18;
+  for (let pass = 0; pass < 12; pass++) {
+    let settled = true;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i];
+      for (let j = 0; j < i; j++) {
+        const b = points[j];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (distance >= spacing - 0.01) continue;
+        const angle = Math.atan2(a.y - b.y, a.x - b.x);
+        const shift = (spacing - distance) / 2;
+        a.x += Math.cos(angle) * shift;
+        a.y += Math.sin(angle) * shift;
+        b.x -= Math.cos(angle) * shift;
+        b.y -= Math.sin(angle) * shift;
+        settled = false;
+      }
+    }
+    if (settled) break;
+  }
+  return new Map(points.map(point => {
+    let radius = 18;
+    for (const other of points) {
+      if (other !== point) radius = Math.min(radius, Math.hypot(point.x - other.x, point.y - other.y) / 2);
+    }
+    return [point.name, { x: point.x / zoom, y: point.y / zoom, radius }];
+  }));
+}
+
 export function makeParkGeometry(topology) {
   const features = feature(topology, topology.objects.states).features;
   const domestic = features.filter(({ id }) => Number(id) < 60);

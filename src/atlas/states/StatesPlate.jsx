@@ -10,9 +10,12 @@ export default function StatesPlate({ highlighted, selectedId, visited, onSelect
   const [mapFocus, setMapFocus] = useState('');
   const mapTargets = useRef(new Map());
   const active = highlighted.has(mapFocus) ? mapFocus : selectedId;
+  const preview = highlighted.has(hovered) ? hovered : active;
+  const place = STATE_BY_ID.get(preview);
   const smallPlaces = useMemo(() => PLACES.filter(({ abbr }) => SMALL.has(abbr)).sort((a, b) => a.name.localeCompare(b.name)), []);
 
   function navigate(event, state) {
+    setHovered('');
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       onSelect(state.id);
@@ -28,17 +31,19 @@ export default function StatesPlate({ highlighted, selectedId, visited, onSelect
       return { p, along, score: along + cross * 2 };
     });
     const next = distances.filter((d) => d.along > 3).sort((a, b) => a.score - b.score)[0];
-    if (next) mapTargets.current.get(next.p.id)?.focus();
+    if (next) mapTargets.current.get(next.p.id)?.focus({ preventScroll: true });
   }
 
   return (
     <figure className="states-plate" aria-labelledby="states-map-caption">
       <header className="states-plate-meta">
-        <span>PLATE 02 / THE UNITED STATES</span>
-        <span className="states-projection-text">ALBERS EQUAL-AREA / COMPOSITE</span>
+        <span>PLATE 02<span className="states-plate-title"> / THE UNITED STATES</span></span>
+        <span className="states-map-peek" aria-hidden="true">
+          {place ? <><strong>{place.name}</strong> · {visited.has(preview) ? 'Visited' : 'Not visited'}</> : 'No matches'}
+        </span>
       </header>
       <div className="states-visual">
-        <svg className="states-svg" viewBox={`0 0 ${US_MAP_WIDTH} ${US_MAP_HEIGHT}`} role="group" aria-label="Interactive United States map" aria-describedby="states-map-help">
+        <svg className="states-svg" viewBox={`-10 -6 ${US_MAP_WIDTH + 20} ${US_MAP_HEIGHT + 12}`} role="group" aria-label="Interactive United States map" aria-describedby="states-map-help">
           <defs>
             <pattern id="states-grid" width="48" height="48" patternUnits="userSpaceOnUse">
               <path d="M 48 0 H 0 V 48" fill="none" stroke="#55738d" strokeOpacity=".13" strokeWidth="1" />
@@ -48,7 +53,7 @@ export default function StatesPlate({ highlighted, selectedId, visited, onSelect
               <line x1="0" y1="0" x2="0" y2="5" stroke="#86a1b7" strokeOpacity=".36" strokeWidth="1"/>
             </pattern>
           </defs>
-          <rect width="975" height="610" fill="url(#states-grid)" aria-hidden="true" />
+          <rect x="-10" y="-6" width={US_MAP_WIDTH + 20} height={US_MAP_HEIGHT + 12} fill="url(#states-grid)" aria-hidden="true" />
           <g className="states-ocean-annotations" aria-hidden="true">
             <text className="states-pacific" x="32" y="303">PACIFIC</text>
             <text className="states-pacific" x="32" y="320">OCEAN</text>
@@ -61,48 +66,48 @@ export default function StatesPlate({ highlighted, selectedId, visited, onSelect
             const isVisited = visited.has(state.id);
             const isHighlighted = highlighted.has(state.id);
             return (
-              <path
+              <g
                 key={state.id}
                 className={`states-shape${isVisited ? ' is-visited' : ''}${isHighlighted ? '' : ' is-muted'}`}
-                d={state.outline}
                 role="button"
-                tabIndex={active === state.id ? 0 : -1}
+                tabIndex={isHighlighted ? (active === state.id ? 0 : -1) : undefined}
                 aria-disabled={!isHighlighted || undefined}
                 aria-pressed={selectedId === state.id}
                 aria-label={label(state, isVisited)}
                 onClick={() => { if (isHighlighted) onSelect(state.id); }}
                 onKeyDown={(event) => { if (isHighlighted) navigate(event, state); }}
                 onPointerEnter={(event) => { if (isHighlighted && event.pointerType === 'mouse') setHovered(state.id); }}
+                onPointerDown={() => setMapFocus('')}
                 onPointerLeave={() => setHovered('')}
-                onFocus={() => setMapFocus(state.id)}
+                onFocus={(event) => setMapFocus(event.currentTarget.matches(':focus-visible') ? state.id : '')}
                 onBlur={() => setMapFocus('')}
                 ref={(node) => {
                   if (node) mapTargets.current.set(state.id, node);
                   else mapTargets.current.delete(state.id);
                 }}
-              />
+              >
+                {state.abbr === 'HI' && (
+                  <rect x={state.center[0] - 55} y={state.center[1] - 35} width={110} height={70} fill="transparent" stroke="none" />
+                )}
+                <path d={state.outline} />
+              </g>
             );
           })}
           <g className="states-overlay" aria-hidden="true">
-            {PLACES.filter(({ id }) => id === selectedId || id === hovered || id === mapFocus).map((state) => (
+            {PLACES.filter(({ id }) => id === selectedId || id === preview || id === active).map((state) => (
               <g key={state.id}>
                 <path d={state.outline} className="states-outline-keyline" />
                 <path d={state.outline} className={state.id === selectedId ? 'states-selected-outline' : 'states-hover-outline'} />
+                {state.id === mapFocus && <path d={state.outline} className="states-focus-outline" />}
               </g>
             ))}
             {PLACES.filter(({ abbr }) => !SMALL.has(abbr)).map((state) => (
-              <text key={state.id} className={`states-map-label${visited.has(state.id) ? ' is-visited' : ''}${highlighted.has(state.id) ? '' : ' is-muted'}`}
+              <text key={state.id} className={`states-map-label${visited.has(state.id) && state.abbr !== 'HI' ? ' is-visited' : ''}${highlighted.has(state.id) ? '' : ' is-muted'}`}
                 x={state.center[0]} y={state.center[1] + 5} textAnchor="middle">{state.abbr}</text>
             ))}
           </g>
         </svg>
         <span className="states-compass" aria-hidden="true">N<Compass size={20} strokeWidth={1.4}/></span>
-        {hovered && (
-          <div className="states-map-peek" aria-hidden="true">
-            <strong>{STATE_BY_ID.get(hovered)?.name}</strong>
-            <span>{visited.has(hovered) ? 'Visited' : 'Not visited'}</span>
-          </div>
-        )}
       </div>
       <div className="states-atlantic" role="group" aria-label="Small Northeast and Atlantic states on the map">
         <span>ATLANTIC KEY</span>

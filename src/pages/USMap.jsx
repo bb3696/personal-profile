@@ -97,6 +97,13 @@ export default function USMap() {
     setSelection(id);
   }
 
+  function switchLog(preview) {
+    if (detail) setSelection(detail.id);
+    log.setPreview(preview);
+    setManagement('');
+    setVisitedOnly(false);
+  }
+
   function resetFilters() {
     setQuery('');
     setRegion('all');
@@ -131,11 +138,7 @@ export default function USMap() {
         </header>
 
         <section className="states-chart" aria-labelledby="states-chart-title">
-          <LogViews preview={log.preview} unsaved={log.unsaved} onChange={preview => {
-            log.setPreview(preview);
-            setManagement('');
-            setVisitedOnly(false);
-          }} />
+          <LogViews preview={log.preview} unsaved={log.unsaved} onChange={switchLog} />
           <div className="states-chart-controls">
             <h2 id="states-chart-title"><span>01 /</span> The atlas</h2>
             <div className="states-chart-tools">
@@ -165,20 +168,17 @@ export default function USMap() {
                     <h3 id="state-selection-title">{detail.name}</h3>
                     <p className="states-status-text"><span aria-hidden="true">{selectedVisited ? '✓' : '○'}</span>{selectedVisited ? 'In the travel log' : 'Not in the travel log'}</p>
                   </div>
-                  {log.preview ? <button className="states-primary" type="button" onClick={() => {
-                    log.setPreview(false);
-                    setVisitedOnly(false);
+                  {log.preview ? <button className="states-primary" type="button" onClick={() => switchLog(false)}>Switch to my log</button> : <button className="states-primary" type="button" onClick={() => {
                     setSelection(detail.id);
-                  }}>Switch to my log</button> : <button className="states-primary" type="button" onClick={() => {
                     log.toggle(detail.id);
                     if (visitedOnly && selectedVisited) setVisitedOnly(false);
                   }} disabled={log.damaged}>{selectedVisited ? 'Remove from visited' : 'Mark as visited'}</button>}
                 </div>
-              ) : <div className="states-details-content"><h3 id="state-selection-title">No matches</h3><p>Try another state name or clear the filters.</p><button type="button" className="states-primary" onClick={resetFilters}>Clear filters</button></div>}
+              ) : <div className="states-details-content states-details-empty"><h3 id="state-selection-title">No matches</h3><p>Try another state name or clear the filters.</p><button type="button" className="states-primary" onClick={resetFilters}>Clear filters</button></div>}
               <a className="states-index-jump" href="#state-passport">Browse place index <ArrowDown size={16} aria-hidden="true"/></a>
             </aside>
           </div>
-          <div className="states-chart-source"><span>ALASKA & HAWAII SHOWN AS INSETS, AT DIFFERENT MAP SCALES</span><span>U.S. CENSUS BUREAU / US-ATLAS</span></div>
+          <div className="states-chart-source"><span>ALASKA &amp; HAWAII SHOWN AS INSETS, AT DIFFERENT MAP SCALES</span><span>ALBERS EQUAL-AREA · U.S. CENSUS BUREAU / US-ATLAS</span></div>
         </section>
 
         <RegionLines current={region} onChange={setRegion} regions={progress.regions}/>
@@ -187,7 +187,7 @@ export default function USMap() {
           status={visitedOnly} query={query} resetFilters={resetFilters}/>
         <section className="states-log-tools" aria-label="Manage travel log">
           <p>{log.damaged ? 'Saved data could not be read. It has not been overwritten.' : log.unsaved ? 'Browser storage is unavailable. Changes will not survive reload.' : log.preview ? 'Showing Tony’s published log.' : 'Edits to your travel log are saved in this browser.'}</p>
-          {log.preview ? <button type="button" onClick={() => log.setPreview(false)}>Switch to my log</button> : management ? (
+          {log.preview ? <button type="button" onClick={() => switchLog(false)}>Switch to my log</button> : management ? (
             <div className="states-confirm">
               <span>Clear all locally saved visits?</span>
               <button type="button" onClick={finishManagement}>Confirm clear</button>

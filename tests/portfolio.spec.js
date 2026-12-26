@@ -13,13 +13,13 @@ for (const [path, meta] of Object.entries(routes)) {
       if (message.type() === 'error') errors.push(message.text());
     });
     await page.setViewportSize({ width: 320, height: 730 });
+    await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') });
     const response = await page.goto('.' + path);
     expect(response.status()).toBe(200);
     await expect(page).toHaveTitle(meta.title);
     await expect(page.locator('h1')).toHaveCount(1);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
     const violations = await page.evaluate(async () => {
       const { violations } = await window.axe.run({
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
@@ -106,6 +106,95 @@ test('mobile menu returns focus and reaches experience, projects and the atlas',
   await expect(page.locator('.states-shape')).toHaveCount(51);
   await page.getByText('Index', { exact: true }).click();
   await expect(page.locator('#travel-log')).toBeFocused();
+});
+
+test('pointer previews leave state selection intact and keyboard focus follows the state boundary', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto('./usmap');
+  await page.locator('.states-svg').scrollIntoViewIfNeeded();
+  const moveToLabel = async abbr => {
+    const box = await page.locator('.states-svg').getByText(abbr, { exact: true }).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const selectLabel = async abbr => {
+    await moveToLabel(abbr);
+    await page.mouse.down();
+    await page.mouse.up();
+  };
+  await selectLabel('TX');
+  await moveToLabel('NM');
+  const texas = page.getByRole('button', { name: /^Select Texas,/ });
+  await expect(texas).toHaveAttribute('aria-pressed', 'true');
+  await expect(texas).toHaveCSS('outline-style', 'none');
+  await expect(page.locator('.states-focus-outline')).toHaveCount(0);
+  await expect(page.locator('.states-map-peek')).toContainText('New Mexico');
+  await expect(page.locator('#state-selection-title')).toHaveText('Texas');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('button', { name: /^Select New Mexico,/ })).toBeFocused();
+  await expect(page.locator('.states-focus-outline')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#state-selection-title')).toHaveText('New Mexico');
+  await selectLabel('HI');
+  await expect(page.locator('#state-selection-title')).toHaveText('Hawaii');
+});
+
+test('park markers have distinct pointer targets, including close pairs, and zoom supports dragging', async ({ page }) => {
+  await page.goto('./parks');
+  const map = page.locator('.park-map-svg');
+  const world = map.locator('.park-map-world');
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 960 });
+    await map.scrollIntoViewIfNeeded();
+    const missed = await map.locator('.park-map-dot').evaluateAll(dots => dots.filter(dot => {
+      const r = dot.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return hit?.closest('[role=button]') !== dot.closest('[role=button]');
+    }).map(dot => dot.closest('[role=button]').getAttribute('aria-label')));
+    expect(missed).toEqual([]);
+  }
+  for (const name of ['Kings Canyon', 'Sequoia', 'Carlsbad Caverns', 'Guadalupe Mountains']) {
+    await map.getByRole('button', { name: new RegExp('^' + name + ',') }).click();
+    await expect(page.locator('#park-dossier-title')).toHaveText(name);
+  }
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(world).toHaveAttribute('style', /matrix\(1.6,/);
+  const before = await world.getAttribute('style');
+  const box = await map.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(world).not.toHaveAttribute('style', before);
+  await expect(page.locator('#park-dossier-title')).toHaveText('Guadalupe Mountains');
+  await page.getByRole('button', { name: 'Reset map view' }).click();
+  await expect(world).toHaveAttribute('style', /matrix\(1, 0, 0, 1, 0, 0\)/);
+});
+
+test('travel pages align across screen sizes and keep long names readable', async ({ page }) => {
+  for (const [route, frame, title] of [
+    ['usmap', '.states-chart-grid', 'Massachusetts'],
+    ['parks', '.parks-atlas-spread', 'Guadalupe Mountains'],
+  ]) {
+    await page.goto('./' + route);
+    await page.getByRole('searchbox').fill(title);
+    await expect(page.locator(frame + ' h3')).toHaveText(title);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 768, 1024, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const result = await page.evaluate(selector => {
+        const left = key => Math.round(document.querySelector(key).getBoundingClientRect().left);
+        const content = document.querySelector(selector + ' h3').firstChild;
+        const split = [...content.textContent.matchAll(/\S+/g)].filter(word => {
+          const range = new Range();
+          range.setStart(content, word.index);
+          range.setEnd(content, word.index + word[0].length);
+          return range.getClientRects().length > 1;
+        });
+        return [document.documentElement.scrollWidth, left(selector) - left('.atlas-masthead__inner'), left(selector) - left('.footer'), split.length];
+      }, frame);
+      expect(result, route + ' at ' + width).toEqual([width, 0, 0, 0]);
+    }
+  }
 });
 
 test('each park marker opens its own local photo and matching credit', async ({ page }) => {
