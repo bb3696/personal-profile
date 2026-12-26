@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createRequire } from 'node:module';
+import sharp from 'sharp';
 import { routes } from '../src/data/routeMetadata.js';
 import { PARK_MEDIA } from '../src/atlas/data/atlasMedia.js';
 
@@ -195,6 +196,32 @@ test('travel pages align across screen sizes and keep long names readable', asyn
       expect(result, route + ' at ' + width).toEqual([width, 0, 0, 0]);
     }
   }
+});
+
+test('both travel posters download at print resolution with a mobile viewport and active filters', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const missing = [];
+  for (const pattern of ['**/atlas/photos/acadia-small.webp', '**/thumbnails/Acadia_National_Park.jpg*']) {
+    await page.route(pattern, route => {
+      missing.push(pattern);
+      return route.abort();
+    });
+  }
+  for (const [path, search, filename] of [
+    ['./parks/', 'Hot Springs', 'national-parks.png'],
+    ['./usmap/', 'Hawaii', 'fifty-states.png'],
+  ]) {
+    await page.goto(path);
+    await page.getByRole('searchbox').fill(search);
+    const button = page.getByRole('button', { name: 'Export PNG' });
+    const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    expect(file.suggestedFilename()).toBe(filename);
+    const image = sharp(await file.path());
+    expect(await image.metadata()).toMatchObject({ format: 'png', width: 2880, height: 3600 });
+    await expect(button).toBeEnabled();
+  }
+  // Acadia is outside the filter but still needs a stamp, even when both pictures fail.
+  expect(missing).toHaveLength(2);
 });
 
 test('each park marker opens its own local photo and matching credit', async ({ page }) => {

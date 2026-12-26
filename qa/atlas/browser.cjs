@@ -49,6 +49,7 @@ async function download(p,button){
   const f=await fs.readFile(await d.path());
   assert.ok(f.length>10000);
   assert.equal(f.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.deepEqual([f.readUInt32BE(16), f.readUInt32BE(20)], [2880, 3600]);
 }
 async function interaction(p,width){
   const mobile=width<500;
@@ -118,7 +119,7 @@ async function interaction(p,width){
   await p.locator('.states-details').scrollIntoViewIfNeeded();
   await screenshot(p,'flow-usmap-detail-'+width);
   if(width===1440){
-    await download(p,p.getByRole('button',{name:'Export',exact:true}));
+    await download(p,p.getByRole('button',{name:'Export PNG',exact:true}));
   }
   results.push('states route, legacy mixed IDs + DC, Alaska/Hawaii, keyboard/touch logging, persistence, regions'+(width===1440?', PNG':''));
   return results;

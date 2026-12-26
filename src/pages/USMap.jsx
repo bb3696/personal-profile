@@ -86,7 +86,7 @@ export default function USMap() {
     setExportState('preparing');
     try {
       const { downloadStateAtlas } = await import('../atlas/states/exportStateAtlas.js');
-      await downloadStateAtlas(visited);
+      await downloadStateAtlas(visited, log.preview);
       setExportState('saved');
     } catch {
       setExportState('failed');
@@ -148,7 +148,7 @@ export default function USMap() {
                 <input type="search" placeholder="Find a state" value={query} onChange={(event) => setQuery(event.target.value)} />
               </label>
               <button type="button" aria-pressed={visitedOnly} onClick={() => setVisitedOnly(!visitedOnly)}><Check size={16} aria-hidden="true"/> Visited only</button>
-              <button type="button" onClick={exportLog} disabled={exportState === 'preparing'}><ArrowDownToLine size={17} aria-hidden="true"/> {exportState === 'preparing' ? 'Preparing…' : 'Export'}</button>
+              <button type="button" onClick={exportLog} disabled={exportState === 'preparing'} title="Download the full state map and travel log (2880 × 3600 PNG)"><ArrowDownToLine size={17} aria-hidden="true"/> {exportState === 'preparing' ? 'Preparing…' : 'Export PNG'}</button>
             </div>
           </div>
           <div className="sr-only" role="status">{exportState === 'saved' ? 'PNG download started.' : ''}</div>

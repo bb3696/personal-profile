@@ -37,5 +37,6 @@ Use the emitted route directories for direct links and configure unknown URLs to
 
 - Update contact destinations in `src/data/profile.js`, the experience in `src/pages/Home.jsx` and the project list in `src/pages/Projects.jsx`. Page titles and descriptions live in `src/data/routeMetadata.js`.
 - Tony’s published visits come from `src/data/parkList.js` and `src/data/stateList.js`. Washington, D.C. is tracked separately from the 50 states. The two log views never merge automatically.
-- Personal visits use the existing browser keys `visited_<park name>`, `parks-ledger-personal-v1` and `visitedStates`. They stay on the current origin. When browser storage is unavailable, edits remain in memory until a reload. Exports use the full active log, independent of filters.
+- Personal visits use the existing browser keys `visited_<park name>`, `parks-ledger-personal-v1` and `visitedStates`. They stay on the current origin. When browser storage is unavailable, edits remain in memory until a reload.
+- Both travel pages render 2880 × 3600 PNG posters in the browser using the full active log, independent of filters. Park stamps use local NPS photos with an illustration or park code as a fallback.
 - See [atlas data and credits](docs/atlas-sources.md) for the licensed photos, fonts and map data. The technology and social icons are from Devicon 2.18.0 under its [MIT license](src/assets/devicon/LICENSE). Park illustration originals stay in `public/thumbnails`. The build publishes only thumbnails used by the passport.

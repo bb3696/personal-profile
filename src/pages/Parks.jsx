@@ -183,7 +183,7 @@ function ParkPassport({ ledger, selectPark, onPersonal }) {
         <div className="passport-counter" aria-live="polite"><strong>{logged.length}</strong><span>of {PARK_COUNT} logged<br />{ledger.isPreview ? 'Tony’s log · preview' : 'My browser log'}</span></div>
         <meter className="passport-meter" value={logged.length} min="0" max={PARK_COUNT} aria-label={`${logged.length} of ${PARK_COUNT} parks logged`} />
         <div className="parks-passport-actions">
-          <button type="button" className="parks-outline-button" onClick={exportLog} disabled={exportState === 'preparing'}><Download size={16} aria-hidden="true" /> {exportState === 'preparing' ? 'Preparing PNG…' : 'Export PNG'}</button>
+          <button type="button" className="parks-outline-button" onClick={exportLog} disabled={exportState === 'preparing'} title="Download the full national park passport (2880 × 3600 PNG)"><Download size={16} aria-hidden="true" /> {exportState === 'preparing' ? 'Preparing PNG…' : 'Export PNG'}</button>
           {exportState === 'failed' && <p role="alert">PNG export failed. Please try again.</p>}
           {exportState === 'saved' && <span role="status" className="sr-only">PNG download started.</span>}
           {ledger.isPreview ? <button type="button" className="parks-outline-button" onClick={onPersonal}>Switch to my log</button> : <details className="parks-log-options">
