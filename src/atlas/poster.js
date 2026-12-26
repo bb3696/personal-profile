@@ -32,19 +32,6 @@ export function circle(ctx, x, y, r, color) {
   ctx.fill();
 }
 
-export function check(ctx, x, y, radius, fill, ink) {
-  circle(ctx, x, y, radius, fill);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(radius / 10, radius / 10);
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 2.25;
-  ctx.strokeStyle = ink;
-  ctx.stroke(new Path2D('M-4.7 0 L-1.4 3.3 L4.8 -3.5'));
-  ctx.restore();
-}
-
 export function compass(ctx, x, y, radius, ink, paper) {
   ctx.save();
   ctx.translate(x, y);

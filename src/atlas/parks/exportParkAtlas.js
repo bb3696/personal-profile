@@ -1,11 +1,12 @@
 import { getParkThumbnailPath } from '../../utils/parkImages.js';
 import { PARK_MEDIA } from '../data/atlasMedia.js';
-import { check, circle, CREAM, GOLD, printPoster, sans, text } from '../poster.js';
+import { circle, CREAM, printPoster, sans, text } from '../poster.js';
 import { FOREST, mountains } from '../posterScenes.js';
 import { parkRows } from './parkModel.js';
 
 const COLUMNS = 8;
 const STAMP = 152;
+const SAGE = '#bbcabd';
 const PHOTO_HEIGHT = 97;
 const PHOTO_WIDTH = STAMP - 18;
 
@@ -78,7 +79,7 @@ function caption(ctx, name, color) {
 }
 
 function stamp(ctx, park, image, visited) {
-  ctx.fillStyle = visited ? CREAM : '#bbcabd';
+  ctx.fillStyle = visited ? CREAM : SAGE;
   ctx.fillRect(0, 0, STAMP, STAMP);
   for (let i = 0; i < 16; i++) {
     const position = (i + .5) * STAMP / 16;
@@ -89,10 +90,6 @@ function stamp(ctx, park, image, visited) {
   }
   drawPhoto(ctx, image, visited, park.code);
   text(ctx, park.states.join(' · '), 16, 99, sans(12, 700), '#ffffff', 'left', 1);
-  if (visited) {
-    circle(ctx, 126, 26, 14, FOREST);
-    check(ctx, 126, 26, 12, GOLD, FOREST);
-  }
   caption(ctx, park.name, visited ? '#132c26' : '#344d43');
 }
 
@@ -115,9 +112,10 @@ export async function downloadParkAtlas(visited, preview) {
         ctx.restore();
       }));
     }
-    check(ctx, 71, 1761, 11, GOLD, FOREST);
+    ctx.fillStyle = CREAM;
+    ctx.fillRect(60, 1752, 18, 18);
     text(ctx, 'Visited', 93, 1767, sans(18), CREAM);
-    ctx.fillStyle = '#aabcb1';
+    ctx.fillStyle = SAGE;
     ctx.fillRect(200, 1752, 18, 18);
     text(ctx, 'Not visited', 231, 1767, sans(18), CREAM);
     const credit = hasPhotos ? 'Photography  /  National Park Service' : 'National park register';

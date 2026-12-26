@@ -1,4 +1,4 @@
-import { check, circle, compass, CREAM, GOLD, line, printPoster, sans, serif, text } from '../poster.js';
+import { circle, compass, CREAM, GOLD, line, printPoster, sans, serif, text } from '../poster.js';
 import { coast, NAVY } from '../posterScenes.js';
 import { PLACES, SMALL, US_MAP_HEIGHT } from './stateAtlasGeometry.js';
 import { getStateProgress, STATE_ENTRIES } from './stateAtlasData.js';
@@ -109,12 +109,8 @@ function register(ctx, { selected, hasDistrict }) {
     const x = 60 + Math.floor(i / 10) * 270;
     const y = 1345 + i % 10 * 37;
     const visited = selected.has(id);
-    if (visited) {
-      check(ctx, x + 10, y - 7, 10, GOLD, NAVY);
-    } else {
-      circle(ctx, x + 10, y - 7, 9, '#9db5c2');
-      circle(ctx, x + 10, y - 7, 7, NAVY);
-    }
+    circle(ctx, x + 10, y - 7, 8, visited ? CREAM : '#9db5c2');
+    if (!visited) circle(ctx, x + 10, y - 7, 6, NAVY);
     text(ctx, name, x + 34, y, sans(21, visited ? 550 : 400), visited ? CREAM : '#b5cbd5');
   });
 }
