@@ -37,3 +37,10 @@ test('combines search, Census regions and visited filters', () => {
   assert.deepEqual(find({ query: 'AK', region: 'west' }).map(({ abbr }) => abbr), ['AK']);
   assert.equal(find({ region: 'west' }).length, 13);
 });
+
+test('postal abbreviations take priority over ambiguous partial matches', () => {
+  for (const entry of STATE_ENTRIES) {
+    const result = pickStateEntries(STATE_ENTRIES, { query: entry.abbr.toLowerCase() });
+    assert.deepEqual(result.map(item => item.abbr), [entry.abbr]);
+  }
+});

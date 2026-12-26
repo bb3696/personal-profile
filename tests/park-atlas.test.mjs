@@ -27,6 +27,9 @@ test('search accepts aliases, partial terms and diacritics without mutating the 
   assert.deepEqual(locate('HALEAKALA'), ['Haleakalā']);
   assert.deepEqual(locate('hawaii volcanoes'), ["Hawai'i Volcanoes"]);
   assert.deepEqual(locate('American Samoa'), ['American Samoa']);
+  assert.deepEqual(locate('Wrangell-St Elias'), ['Wrangell–St. Elias']);
+  assert.deepEqual(locate('Hawaiʻi Volcanoes'), ["Hawai'i Volcanoes"]);
+  assert.deepEqual(locate('ca'), parkRows.filter(park => park.states.includes('CA')).map(park => park.name));
   assert.deepEqual(locate('zzz'), []);
   assert.deepEqual(parkRows.map(({ name }) => name), PARK_NAMES);
 });

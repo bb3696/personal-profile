@@ -1,13 +1,13 @@
 export const routes = Object.freeze({
   '/': {
-    title: 'Tony Yang | Full Stack Engineer',
+    title: 'Tony Yang | Backend & Platform Engineering',
     description:
-      'Personal website of Tony Yang, a Full Stack Engineer focused on Java, Spring Boot, and React, featuring selected projects and a travel log of national parks and U.S. states visited.',
+      'Tony Yang builds Java backends, secure APIs and reliable cloud platforms. Explore his engineering experience, personal projects and travel log.',
   },
   '/projects': {
-    title: 'Projects & Travel Volumes | Tony Yang',
+    title: 'Selected Projects | Tony Yang',
     description:
-      'Two interactive field atlases by Tony Yang: a national park journal and a cartographic record of the United States.',
+      'Try Riverline Poker, Industrial Horizon Worlds and Gallery, then explore the source and tests for Tony Yang’s Spring Boot file upload API on AWS.',
   },
   '/parks': {
     title: 'National Parks · Field Notes | Tony Yang',
@@ -21,5 +21,5 @@ export const routes = Object.freeze({
   },
 });
 export function routeMeta(path) {
-  return routes[path.replace(/\/+$/, '') || '/'] || routes['/'];
+  return routes[path.replace(/\/+$/, '') || '/'] || { title: 'Page not found | Tony Yang', description: 'Explore Tony Yang’s engineering experience, projects and travel log.' };
 }

@@ -189,3 +189,23 @@
     display: none;
   }
 }
+.log-views {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 18px;
+  color: var(--atlas-muted);
+  font-size: .875rem;
+}
+.log-views > div { display: inline-flex; border: 1px solid var(--atlas-rule); }
+.log-views button {
+  min-height: 42px;
+  font: 600 .85rem var(--atlas-sans);
+  padding: 8px 16px;
+  color: var(--atlas-ink);
+  background: transparent;
+  border: 0;
+}
+.log-views button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.log-views button[aria-pressed="true"] { background: var(--atlas-ink); color: white; }

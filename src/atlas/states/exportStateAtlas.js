@@ -1,3 +1,4 @@
+import { downloadCanvas } from '../../utils/downloadCanvas.js';
 import { PLACES, SMALL, US_MAP_WIDTH, US_MAP_HEIGHT } from './stateAtlasGeometry.js';
 import { getStateProgress, STATE_ENTRIES } from './stateAtlasData.js';
 
@@ -74,16 +75,5 @@ export async function downloadStateAtlas(visited) {
   entries.forEach(({ name, abbr }, i) => {
     ctx.fillText(`${abbr}  ${name}`, 52 + (i % 4) * 275, 854 + Math.floor(i / 4) * 25);
   });
-  const blob = await new Promise((resolve, reject) => canvas.toBlob((data) => {
-    if (data) resolve(data);
-    else reject(new Error('PNG encoding failed'));
-  }, 'image/png'));
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'u-s-states-export-landscape.png';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+  await downloadCanvas(canvas, 'u-s-states-export-landscape.png');
 }

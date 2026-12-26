@@ -7,6 +7,8 @@ import { feature } from 'topojson-client';
 import { PARK_MEDIA } from '../src/atlas/data/atlasMedia.js';
 import { PARK_LOCATIONS } from '../src/atlas/data/parkLocations.js';
 import { DEFAULT_VISITED, PARK_NAMES } from '../src/data/parkList.js';
+import { getParkThumbnailFilename } from '../src/utils/parkImages.js';
+import sharp from 'sharp';
 import { DEFAULT_VISITED_STATES, STATE_ABBR } from '../src/data/stateList.js';
 
 const repoFile = (name) => new URL(`../${name}`, import.meta.url);
@@ -57,15 +59,24 @@ test('vendors the pinned Census state geography with names, insets and distribut
   assert.match(readFileSync(repoFile('public/atlas/us-atlas-LICENSE.txt'), 'utf8'), /Michael Bostock/);
 });
 
-test('all attributed editorial photos have two real local WebP variants', () => {
-  assert.ok(Object.keys(PARK_MEDIA).length >= 15);
+test('every park has a unique credited photograph, responsive sizes and a local fallback', async () => {
+  assert.deepEqual(Object.keys(PARK_MEDIA).sort(), [...PARK_NAMES].sort());
+  assert.equal(new Set(Object.values(PARK_MEDIA).map(photo => photo.original)).size, PARK_NAMES.length);
   for (const [park, photo] of Object.entries(PARK_MEDIA)) {
-    assert.ok(PARK_NAMES.includes(park), park);
-    for (const file of [photo.small, photo.webp]) {
+    assert.ok(photo.alt.trim(), park);
+    const fallback = readFileSync(repoFile(`public/thumbnails/${getParkThumbnailFilename(park)}`));
+    assert.equal((await sharp(fallback).metadata()).format, 'jpeg', park);
+    for (const [file, width, height] of [
+      [photo.small, photo.smallWidth, photo.smallHeight],
+      [photo.webp, photo.width, photo.height],
+      ...(photo.medium ? [[photo.medium, photo.mediumWidth]] : []),
+    ]) {
       assert.match(file, /^atlas\/photos\/[a-z0-9-]+\.webp$/);
       const bytes = readFileSync(repoFile(`public/${file}`));
-      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', file);
-      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', file);
+      const meta = await sharp(bytes).metadata();
+      assert.equal(meta.format, 'webp', file);
+      assert.equal(meta.width, width, file);
+      if (height) assert.equal(meta.height, height, file);
     }
     assert.ok(photo.smallWidth < photo.width && photo.smallHeight < photo.height, park);
     assert.match(photo.credit, /^NPS\b/);

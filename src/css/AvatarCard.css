@@ -1,70 +1,47 @@
-.photo-section {
-  width: min(100%, 340px);
-  padding: 10px;
-  user-select: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow: var(--shadow-soft);
+.portrait {
+  width: 90%;
+  justify-self: center;
+  position: relative;
+  isolation: isolate;
 }
-
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: -50% -100%;
+  z-index: -1;
+  background: url('../assets/contours.svg') center / contain no-repeat;
+  mask-image: radial-gradient(ellipse closest-side at 55% 52%, black 45%, transparent 100%);
+}
 .avatar-img {
   display: block;
   width: 100%;
-  aspect-ratio: 0.88;
   height: auto;
+  aspect-ratio: .97;
   object-fit: cover;
-  border-radius: var(--radius-lg);
-  filter: saturate(0.96) contrast(1.02);
-  transition: transform 0.32s ease, filter 0.32s ease;
+  border-radius: 26px;
+  box-shadow: 0 16px 40px rgb(29 48 36 / 12%);
 }
-
-.photo-section:hover .avatar-img {
-  transform: scale(1.012);
-  filter: saturate(1.04) contrast(1.03);
-}
-
-.photo-copy {
-  padding: 20px 12px 14px;
-}
-
-.photo-name {
-  margin-bottom: 6px;
-  color: var(--color-text);
-  font-size: 1.08rem;
-  font-weight: 760;
-  letter-spacing: 0;
-}
-
-.photo-copy p {
-  margin-bottom: 13px;
-  color: var(--color-muted);
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.photo-credential {
-  display: inline-flex;
+.credential {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 9px;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  font-weight: 650;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-soft);
-  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  gap: 12px;
+  position: absolute;
+  left: -36px;
+  bottom: -16px;
+  padding: 14px 17px;
+  background: white;
+  box-shadow: 0 8px 28px #182a211c, 0 1px 3px #182a2112;
+  border-radius: 14px;
+  font-size: .77rem;
+  font-weight: 520;
+  color: var(--muted);
 }
-
-.photo-credential:hover {
-  color: var(--color-text);
-  border-color: var(--color-border-strong);
-  background: #ffffff;
-}
-
+.credential strong { display: block; font-size: .91rem; letter-spacing: -.02em; font-weight: 650; color: var(--ink); }
+.credential svg:first-child { color: var(--green); fill: var(--tint); }
+.credential svg:last-child { align-self: start; margin-left: 4px; }
+.credential:hover { box-shadow: 0 12px 30px #182a212b; }
 @media (max-width: 760px) {
-  .photo-section {
-    width: min(100%, 300px);
-  }
+  .portrait { width: min(92%, 360px); }
+  .avatar-img { aspect-ratio: 1.14; object-position: top; border-radius: 20px; }
+  .credential { left: -12px; padding: 10px 14px; }
 }

@@ -53,7 +53,7 @@ async function download(p,button){
 async function interaction(p,width){
   const mobile=width<500;
   let results=[];
-  await navigate(p,'/projects');
+  await navigate(p,'/#travel-log');
   assert.equal(await p.locator('a[href="/parks"]').count(),1);
   assert.equal(await p.locator('a[href="/usmap"]').count(),1);
   await p.locator('a[href="/parks"]').click();

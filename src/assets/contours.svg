@@ -1,0 +1,41 @@
+<svg viewBox="0 0 1080 760" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" stroke="#75967f" stroke-width="0.85" stroke-opacity=".32">
+  <defs>
+    <path id="ridge" vector-effect="non-scaling-stroke" d="M-320 450C-518 138-192 198-237 10C-274-144-130-93-79-225C-14-393 155-169 262-302C323-379 476-263 427-139C376-11 312-43 337 59C380 236 143 144 108 288C73 432-184 643-320 450Z"/>
+  </defs>
+  <g transform="translate(528 343)">
+    <use xlink:href="#ridge" transform="rotate(0) scale(0.530)"/>
+    <use xlink:href="#ridge" transform="rotate(0.75) scale(0.573)"/>
+    <use xlink:href="#ridge" transform="rotate(1.5) scale(0.616)"/>
+    <use xlink:href="#ridge" transform="rotate(2.25) scale(0.659)"/>
+    <use xlink:href="#ridge" transform="rotate(3) scale(0.702)"/>
+    <use xlink:href="#ridge" transform="rotate(3.75) scale(0.745)"/>
+    <use xlink:href="#ridge" transform="rotate(4.5) scale(0.788)"/>
+    <use xlink:href="#ridge" transform="rotate(5.25) scale(0.831)"/>
+    <use xlink:href="#ridge" transform="rotate(6) scale(0.874)"/>
+    <use xlink:href="#ridge" transform="rotate(6.75) scale(0.917)"/>
+    <use xlink:href="#ridge" transform="rotate(7.5) scale(0.960)"/>
+    <use xlink:href="#ridge" transform="rotate(8.25) scale(1.003)"/>
+    <use xlink:href="#ridge" transform="rotate(9) scale(1.046)"/>
+    <use xlink:href="#ridge" transform="rotate(9.75) scale(1.089)"/>
+    <use xlink:href="#ridge" transform="rotate(10.5) scale(1.132)"/>
+    <use xlink:href="#ridge" transform="rotate(11.25) scale(1.175)"/>
+    <use xlink:href="#ridge" transform="rotate(12) scale(1.218)"/>
+    <use xlink:href="#ridge" transform="rotate(12.75) scale(1.261)"/>
+    <use xlink:href="#ridge" transform="rotate(13.5) scale(1.304)"/>
+    <use xlink:href="#ridge" transform="rotate(14.25) scale(1.347)"/>
+    <use xlink:href="#ridge" transform="rotate(15) scale(1.390)"/>
+    <use xlink:href="#ridge" transform="rotate(15.75) scale(1.433)"/>
+    <use xlink:href="#ridge" transform="rotate(16.5) scale(1.476)"/>
+    <use xlink:href="#ridge" transform="rotate(17.25) scale(1.519)"/>
+    <use xlink:href="#ridge" transform="rotate(18) scale(1.562)"/>
+    <use xlink:href="#ridge" transform="rotate(18.75) scale(1.605)"/>
+    <use xlink:href="#ridge" transform="rotate(19.5) scale(1.648)"/>
+    <use xlink:href="#ridge" transform="rotate(20.25) scale(1.691)"/>
+    <use xlink:href="#ridge" transform="rotate(21) scale(1.734)"/>
+    <use xlink:href="#ridge" transform="rotate(21.75) scale(1.777)"/>
+    <use xlink:href="#ridge" transform="rotate(22.5) scale(1.820)"/>
+    <use xlink:href="#ridge" transform="rotate(23.25) scale(1.863)"/>
+    <use xlink:href="#ridge" transform="rotate(24) scale(1.906)"/>
+    <use xlink:href="#ridge" transform="rotate(24.75) scale(1.949)"/>
+  </g>
+</svg>

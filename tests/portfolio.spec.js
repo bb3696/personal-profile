@@ -1,0 +1,212 @@
+import { test, expect } from '@playwright/test';
+import { createRequire } from 'node:module';
+import { routes } from '../src/data/routeMetadata.js';
+import { PARK_MEDIA } from '../src/atlas/data/atlasMedia.js';
+
+const require = createRequire(import.meta.url);
+
+for (const [path, meta] of Object.entries(routes)) {
+  test(`${path} loads directly and has accessible controls`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.setViewportSize({ width: 320, height: 730 });
+    const response = await page.goto('.' + path);
+    expect(response.status()).toBe(200);
+    await expect(page).toHaveTitle(meta.title);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const violations = await page.evaluate(async () => {
+      const { violations } = await window.axe.run({
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      });
+      return violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => [n.target, n.failureSummary])]);
+    });
+    expect(violations).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('missing deep links have an HTTP 404 and a working way home', async ({ page }) => {
+  const response = await page.goto('./no-such-page?key=1');
+  expect(response.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Page not found');
+  await page.getByText('Back to home').click();
+  await expect(page.locator('h1')).toContainText('Tony Yang');
+});
+
+test('damaged state storage stays untouched pending explicit confirmation', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('visitedStates', 'broken'));
+  await page.goto('./usmap');
+  await expect(page.getByText('Mark as visited')).toBeDisabled();
+  await page.getByText('Clear log', { exact: true }).click();
+  await page.getByText('Cancel', { exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem('visitedStates'))).toBe('broken');
+});
+
+test('portfolio links and text are present before JavaScript runs', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(baseURL);
+  await expect(page.locator('h1')).toContainText('Tony Yang');
+  await expect(page.locator('#experience')).toContainText('Capital Group');
+  await expect(page.locator('.folio-volume')).toHaveCount(2);
+  await page.getByRole('link', { name: 'View projects' }).click();
+  const live = page.locator('.live-projects a');
+  await expect(live).toHaveCount(3);
+  for (const [name, host] of [
+    ['Riverline Poker', 'poker'],
+    ['Industrial Horizon Worlds', 'industry'],
+    ['Gallery', 'gallery'],
+  ]) {
+    const project = live.filter({ hasText: name });
+    await expect(project).toHaveAttribute('href', `https://${host}.tonyyang972.com/`);
+    await expect(project.locator('img')).toHaveJSProperty('complete', true);
+    expect(await project.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  }
+  const repo = 'https://github.com/bb3696/file-upload-platform';
+  await expect(page.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', repo);
+  await expect(page.locator('.backend-project a')).toHaveCount(6);
+  for (const link of await page.locator('.backend-project a').all()) {
+    const href = await link.getAttribute('href');
+    expect(href === repo || href.startsWith(repo + '/')).toBe(true);
+  }
+  await page.close();
+});
+
+test('old travel links still open the separate travel log', async ({ page, baseURL }) => {
+  await page.goto('./projects#travel-log');
+  await expect(page.locator('#travel-log')).toBeFocused();
+  const target = new URL(page.url());
+  expect(target.pathname.replace(/\/$/, '')).toBe(new URL(baseURL).pathname.replace(/\/$/, ''));
+  expect(target.hash).toBe('#travel-log');
+});
+
+test('mobile menu returns focus and reaches experience, projects and the atlas', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  const menu = page.locator('.menu-control');
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page.locator('#primary').getByText('Experience').click();
+  await expect(page.locator('#experience')).toBeFocused();
+  await page.getByText('See projects').click();
+  await expect(page.locator('h1')).toContainText('Selected projects');
+  await expect(page.locator('.live-projects h2')).toHaveText(['Riverline Poker', 'Industrial Horizon Worlds', 'Gallery']);
+  await menu.click();
+  await page.locator('#primary').getByText('Travel log').click();
+  await expect(page.locator('#travel-log')).toBeFocused();
+  await page.locator('.folio-volume--02').click();
+  await expect(page.locator('.states-shape')).toHaveCount(51);
+  await page.getByText('Index', { exact: true }).click();
+  await expect(page.locator('#travel-log')).toBeFocused();
+});
+
+test('each park marker opens its own local photo and matching credit', async ({ page }) => {
+  await page.goto('./parks');
+  const panel = page.locator('.park-dossier-plate');
+  await panel.scrollIntoViewIfNeeded();
+  const markers = page.locator('.park-map-point');
+  const labels = await markers.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+  expect(labels).toHaveLength(64);
+  for (const label of labels) {
+    const name = label.split(',')[0];
+    const media = PARK_MEDIA[name];
+    await page.locator(`.park-map-point[aria-label="${label}"]`).press('Enter');
+    await expect(page.locator('#park-dossier-title')).toHaveText(name);
+    const image = panel.locator('img');
+    await expect(image).toHaveAttribute('alt', media.alt);
+    await expect(panel.getByRole('link')).toHaveAttribute('href', media.source);
+    const src = await image.evaluate(async img => {
+      await img.decode();
+      return img.currentSrc;
+    });
+    expect([media.small, media.medium, media.webp].some(path => path && src.endsWith('/' + path)), name).toBe(true);
+  }
+});
+
+test('a failed Hot Springs photo uses its illustration and recovers on reselection', async ({ page }) => {
+  const pattern = '**/atlas/photos/hot-springs*.webp';
+  await page.route(pattern, route => route.abort());
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./parks');
+  const search = page.getByRole('searchbox');
+  await search.fill('Hot Springs');
+  const panel = page.locator('.park-dossier-plate');
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel.getByRole('img')).toHaveAttribute('alt', 'Illustration of Hot Springs National Park');
+  await expect(panel).toHaveText('Park illustration');
+  await panel.getByRole('img').evaluate(img => img.decode());
+  await page.unroute(pattern);
+  await search.fill('Acadia');
+  await expect(panel.getByRole('img')).toHaveAttribute('alt', PARK_MEDIA.Acadia.alt);
+  await search.fill('Hot Springs');
+  await expect(panel.getByRole('img')).toHaveAttribute('alt', PARK_MEDIA['Hot Springs'].alt);
+  await panel.getByRole('img').evaluate(img => img.decode());
+  await expect(panel.getByRole('link')).toHaveText('NPS photo');
+});
+
+test('park log, preview, bulk add and undo preserve the original visit', async ({ page }) => {
+  await page.goto('./parks/');
+  const count = page.locator('.passport-counter strong');
+  await expect(count).toHaveText('32');
+  await page.getByText('My log', { exact: true }).click();
+  await expect(count).toHaveText('0');
+  await page.getByRole('button', { name: 'Log a visit' }).click();
+  await expect(count).toHaveText('1');
+  await page.getByText('Tony’s log', { exact: true }).click();
+  await expect(count).toHaveText('32');
+  await page.getByText('My log', { exact: true }).click();
+  await expect(count).toHaveText('1');
+  await page.getByText('Manage visit log').click();
+  await page.getByText('Add Tony’s 32 parks').click();
+  await expect(count).toHaveText('32');
+  await page.getByText('Undo last change').click();
+  await expect(count).toHaveText('1');
+  await page.getByText('Clear this log').click();
+  await page.getByText('Clear all park marks').click();
+  await expect(count).toHaveText('0');
+  await page.getByText('Undo last change').click();
+  await page.reload();
+  await expect(count).toHaveText('1');
+  expect(await page.evaluate(() => localStorage.getItem('visited_Yosemite'))).toBe('true');
+});
+
+test('state preset undo preserves numeric IDs, unknown values and D.C.', async ({ page }) => {
+  const seed = [6, '11', 'old'];
+  await page.addInitScript(value => localStorage.setItem('visitedStates', JSON.stringify(value)), seed);
+  await page.goto('./usmap/');
+  const coverage = page.locator('.states-coverage');
+  await expect(coverage).toHaveAttribute('aria-label', /^1 of 50/);
+  await page.getByText('Add Tony’s preset').click();
+  await expect(coverage).toHaveAttribute('aria-label', /^37 of 50/);
+  await page.getByText('Undo last change').click();
+  await page.getByText('Tony’s log', { exact: true }).click();
+  await page.getByText('My log', { exact: true }).click();
+  await expect(coverage).toHaveAttribute('aria-label', /^1 of 50/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('visitedStates')))).toEqual(seed);
+});
+
+test('disabled storage keeps temporary visits across routes and warns the visitor', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const key of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, key, { get() { throw new Error('storage disabled'); } });
+    }
+  });
+  await page.goto('./parks');
+  await page.getByText('My log', { exact: true }).click();
+  await page.getByRole('button', { name: 'Log a visit' }).click();
+  await expect(page.getByRole('alert')).toContainText('Storage unavailable');
+  await page.locator('.atlas-mastnav').getByText('States').click();
+  await page.getByText('My log', { exact: true }).click();
+  await page.getByText('Mark as visited', { exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Storage unavailable');
+  await page.locator('.atlas-mastnav').getByText('Parks').click();
+  await expect(page.locator('.passport-counter strong')).toHaveText('1');
+});

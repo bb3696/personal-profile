@@ -1,17 +1,17 @@
-import React from 'react';
+import { ArrowUp } from 'lucide-react';
+import { email, github, linkedin } from '../data/profile';
 import '../css/Footer.css';
 
-function Footer() {
+export default function Footer() {
   return (
-    <footer className="footer no-print">
-      <span>Made by Tony · 2026</span>
+    <footer className="layout footer no-print">
+      <span>© Tony Yang</span>
       <nav aria-label="Footer links">
-        <a href="mailto:tony.yang972@gmail.com">
-          Email
-        </a>
+        <a href={github}>GitHub</a>
+        <a href={linkedin}>LinkedIn</a>
+        <a href={`mailto:${email}`}>Email</a>
+        <a href="#top" aria-label="Back to top"><ArrowUp size={18} /></a>
       </nav>
     </footer>
   );
 }
-
-export default Footer;

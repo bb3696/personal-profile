@@ -23,5 +23,12 @@ createServer((req,res)=>{
     if(req.method==='HEAD'){res.end();return;}
     const stream=createReadStream(file);
     if(gzip)stream.pipe(createGzip()).pipe(res);else stream.pipe(res);
-  } catch {res.writeHead(404).end('Not found');}
+  } catch {
+    if (req.headers.accept?.includes('text/html')) {
+      res.writeHead(404, { 'Content-Type': media['.html'] });
+      const page = createReadStream(join(directory, '404.html'));
+      page.on('error', () => res.end('Not found'));
+      page.pipe(res);
+    } else res.writeHead(404).end('Not found');
+  }
 }).listen(port,'127.0.0.1');

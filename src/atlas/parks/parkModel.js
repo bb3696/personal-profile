@@ -16,12 +16,15 @@ Object.assign(namesByCode, { AS: 'American Samoa', VI: 'U.S. Virgin Islands' });
 
 export const stateName = (code) => namesByCode[code] ?? code;
 
-export const normalizeSearch = (value) => value.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().replace(/['’]/g, '').trim();
+export const normalizeSearch = value => value.normalize('NFKD')
+  .replace(/\p{Mark}/gu, '').toLowerCase().replace(/['’‘ʻ.]/g, '').replace(/[-–—]/g, ' ').trim();
 
 export const parkRows = PARK_NAMES.map((name, index) => {
   const location = PARK_LOCATIONS[name];
   const regions = PARK_REGIONS.filter(([, codes]) => location?.states.some((code) => codes.split(' ').includes(code))).map(([label]) => label);
-  return { name, index: index + 1, ...location, regions };
+  const aliases = (location?.states ?? []).flatMap(code => [code, stateName(code)]);
+  const searchText = normalizeSearch([name, 'national park', ...aliases, ...regions].join(' '));
+  return { name, index: index + 1, ...location, regions, searchText };
 });
 
 export const parkStates = [...new Set(parkRows.flatMap((park) => park.states ?? []))]
@@ -29,9 +32,12 @@ export const parkStates = [...new Set(parkRows.flatMap((park) => park.states ?? 
 
 export function filterParkRows(rows, visited, { search, region, state, status, sort }) {
   const needle = normalizeSearch(search);
+  const code = needle.toUpperCase();
+  const byState = parkStates.includes(code);
+  const terms = needle.split(/\s+/);
   const result = rows.filter((park) => {
-    const words = normalizeSearch([park.name, 'national park', ...(park.states ?? []).flatMap((code) => [code, stateName(code)]), ...park.regions].join(' '));
-    return (!needle || needle.split(/\s+/).every((word) => words.includes(word))) &&
+    const matches = byState ? park.states.includes(code) : terms.every(term => park.searchText.includes(term));
+    return matches &&
       (!region || park.regions.includes(region)) &&
       (!state || park.states?.includes(state)) &&
       (!status || visited.has(park.name) === (status === 'visited'));

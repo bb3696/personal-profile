@@ -31,7 +31,7 @@ const volumes = [
 
 export default function FolioIndex() {
   return (
-    <section className="folio-index" id="travel-log" aria-labelledby="travel-volumes">
+    <section className="folio-index" id="travel-log" tabIndex={-1} aria-labelledby="travel-volumes">
       <div className="folio-index__head">
         <div>
           <p className="folio-index__kicker">Field Index / Travel</p>

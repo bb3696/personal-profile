@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { PARK_COVER_SIZES } from './src/data/parkCover.js';
-import { routes } from './src/data/routeMetadata.js';
+import { routes, routeMeta } from './src/data/routeMetadata.js';
 
 // Defaults to the existing GitHub Pages project path. The custom-domain build uses VITE_BASE_URL=/.
 const base =
@@ -16,12 +16,12 @@ function routeDocuments() {
     generateBundle(_, bundle) {
       const index = bundle['index.html'];
       if (!index) return;
-      for (const [path, meta] of Object.entries(routes)) {
-        if (path === '/') continue;
+      const template = String(index.source);
+      for (const [path, meta] of Object.entries({ ...routes, '/404': routeMeta('/404') })) {
         const title = escape(meta.title),
           description = escape(meta.description);
         const hints = [];
-        const names = { '/parks': 'Parks', '/usmap': 'USMap', '/projects': 'Projects' };
+        const names = { '/parks': 'Parks', '/usmap': 'USMap' };
         const chunk = Object.values(bundle).find(
           (item) => item.type === 'chunk' && item.name === names[path],
         );
@@ -40,9 +40,11 @@ function routeDocuments() {
             hints.push('<link rel="modulepreload" crossorigin href="' + base + file + '">');
           for (const file of css) hints.push('<link rel="stylesheet" href="' + base + file + '">');
         }
-        if (path === '/parks' || path === '/usmap') {
+        const sans = Object.keys(bundle).find(name => name.includes('inter-latin-variable-') && name.endsWith('.woff2'));
+        if (sans) hints.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${sans}">`);
+        if (path !== '/404') {
           const serif = Object.keys(bundle).find(
-            (name) => name.includes('newsreader-latin-variable-') && name.endsWith('.woff2'),
+            (name) => name.includes(path === '/' ? 'newsreader-latin-italic-variable-' : 'newsreader-latin-variable-') && name.endsWith('.woff2'),
           );
           if (serif)
             hints.push(
@@ -63,7 +65,7 @@ function routeDocuments() {
               '">',
           );
         }
-        const html = String(index.source)
+        const html = template
           .replace('</head>', hints.join('\n') + '\n</head>')
           .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
           .replace(
@@ -74,9 +76,14 @@ function routeDocuments() {
             /(<meta\s+(?:name|property)="(?:description|og:description|twitter:description)"\s+content=")[^"]*(")/g,
             '$1' + description + '$2',
           );
-        this.emitFile({ type: 'asset', fileName: path.slice(1) + '/index.html', source: html });
+        if (path === '/') index.source = html;
+        else this.emitFile({ type: 'asset', fileName: path === '/404' ? '404.html' : path.slice(1) + '/index.html', source: html });
       }
     },
   };
 }
-export default defineConfig({ base, plugins: [react(), routeDocuments()] });
+export default defineConfig({
+  base,
+  build: { copyPublicDir: false, assetsInlineLimit: 0 },
+  plugins: [react(), routeDocuments()],
+});

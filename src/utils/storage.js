@@ -1,55 +1,27 @@
-export function readStorageItem(key, fallback = null) {
-  if (typeof window === 'undefined') {
-    return fallback;
-  }
+// Preserve in-memory edits across client-side navigation if storage is denied.
+const unsaved = new Map();
 
+export function readStorageItem(key) {
+  if (unsaved.has(key)) return unsaved.get(key);
   try {
-    return window.localStorage.getItem(key) ?? fallback;
+    return window.localStorage.getItem(key);
   } catch {
-    return fallback;
+    return null;
   }
 }
 
 export function writeStorageItem(key, value) {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-
   try {
-    window.localStorage.setItem(key, value);
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+    unsaved.delete(key);
     return true;
   } catch {
+    unsaved.set(key, value);
     return false;
   }
 }
 
-export function removeStorageItem(key) {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-
-  try {
-    window.localStorage.removeItem(key);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function readJsonStorage(key, fallback) {
-  const rawValue = readStorageItem(key);
-
-  if (rawValue == null) {
-    return fallback;
-  }
-
-  try {
-    return JSON.parse(rawValue);
-  } catch {
-    return fallback;
-  }
-}
-
-export function writeJsonStorage(key, value) {
-  return writeStorageItem(key, JSON.stringify(value));
+export function hasUnsavedChanges(key) {
+  return unsaved.has(key);
 }

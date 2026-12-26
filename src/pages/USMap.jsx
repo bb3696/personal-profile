@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowDownToLine, ArrowUpRight, Check, Search, X } from 'lucide-react';
 import AtlasShell from '../atlas/AtlasShell.jsx';
+import LogViews from '../atlas/LogViews.jsx';
 import StatesPlate from '../atlas/states/StatesPlate.jsx';
 import { getStateProgress, pickStateEntries, STATE_BY_ID, STATE_ENTRIES, TONY_STATE_IDS } from '../atlas/states/stateAtlasData.js';
 import { useAtlasStateLog } from '../atlas/states/useAtlasStateLog.js';
@@ -108,8 +109,7 @@ export default function USMap() {
   }
 
   function finishManagement() {
-    if (management === 'remove-preset') log.togglePreset();
-    else log.clear();
+    log.clear();
     setManagement('');
     resetFilters();
   }
@@ -131,6 +131,11 @@ export default function USMap() {
         </header>
 
         <section className="states-chart" aria-labelledby="states-chart-title">
+          <LogViews preview={log.preview} unsaved={log.unsaved} onChange={preview => {
+            log.setPreview(preview);
+            setManagement('');
+            setVisitedOnly(false);
+          }} />
           <div className="states-chart-controls">
             <h2 id="states-chart-title"><span>01 /</span> The atlas</h2>
             <div className="states-chart-tools">
@@ -160,10 +165,14 @@ export default function USMap() {
                     <h3 id="state-selection-title">{detail.name}</h3>
                     <p className="states-status-text"><span aria-hidden="true">{selectedVisited ? '✓' : '○'}</span>{selectedVisited ? 'In the travel log' : 'Not in the travel log'}</p>
                   </div>
-                  <button className="states-primary" type="button" onClick={() => {
+                  {log.preview ? <button className="states-primary" type="button" onClick={() => {
+                    log.setPreview(false);
+                    setVisitedOnly(false);
+                    setSelection(detail.id);
+                  }}>Switch to my log</button> : <button className="states-primary" type="button" onClick={() => {
                     log.toggle(detail.id);
                     if (visitedOnly && selectedVisited) setVisitedOnly(false);
-                  }} disabled={log.damaged}>{selectedVisited ? 'Remove from visited' : 'Mark as visited'}</button>
+                  }} disabled={log.damaged}>{selectedVisited ? 'Remove from visited' : 'Mark as visited'}</button>}
                 </div>
               ) : <div className="states-details-content"><h3 id="state-selection-title">No matches</h3><p>Try another state name or clear the filters.</p><button type="button" className="states-primary" onClick={resetFilters}>Clear filters</button></div>}
               <a className="states-index-jump" href="#state-passport">Browse place index <ArrowDown size={16} aria-hidden="true"/></a>
@@ -177,16 +186,17 @@ export default function USMap() {
         <StatePassport entries={places} selectedId={selectedId} visited={visited} onSelect={selectFromIndex}
           status={visitedOnly} query={query} resetFilters={resetFilters}/>
         <section className="states-log-tools" aria-label="Manage travel log">
-          <p>{log.damaged ? 'Saved data could not be read. It has not been overwritten.' : log.unsaved ? 'Browser storage is unavailable. Changes will not survive reload.' : log.preview ? 'Showing Tony’s published log. Editing starts a copy on this browser.' : 'Edits to your travel log are saved in this browser.'}</p>
-          {management ? (
+          <p>{log.damaged ? 'Saved data could not be read. It has not been overwritten.' : log.unsaved ? 'Browser storage is unavailable. Changes will not survive reload.' : log.preview ? 'Showing Tony’s published log.' : 'Edits to your travel log are saved in this browser.'}</p>
+          {log.preview ? <button type="button" onClick={() => log.setPreview(false)}>Switch to my log</button> : management ? (
             <div className="states-confirm">
-              <span>{management === 'remove-preset' ? 'Remove all entries matching Tony’s preset? Other entries will stay.' : 'Clear all locally saved visits?'}</span>
-              <button type="button" onClick={finishManagement}>Confirm {management === 'remove-preset' ? 'removal' : 'clear'}</button>
+              <span>Clear all locally saved visits?</span>
+              <button type="button" onClick={finishManagement}>Confirm clear</button>
               <button type="button" onClick={() => setManagement('')}>Cancel</button>
             </div>
           ) : (
             <div>
-              <button type="button" disabled={log.damaged} onClick={() => presetComplete ? setManagement('remove-preset') : log.togglePreset()}>{presetComplete ? 'Remove Tony’s preset' : 'Add Tony’s preset'}</button>
+              {!presetComplete && <button type="button" disabled={log.damaged} onClick={log.addTony}>Add Tony’s preset</button>}
+              {log.undo && <button type="button" onClick={log.undo}>Undo last change</button>}
               <button type="button" onClick={() => setManagement('clear')}>Clear log</button>
             </div>
           )}

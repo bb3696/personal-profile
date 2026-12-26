@@ -1,6 +1,6 @@
 const base = import.meta.env.BASE_URL;
 
-export default function ParkPhoto({ media, cover = false, sizes = '(max-width: 760px) 100vw, 520px', className }) {
+export default function ParkPhoto({ media, cover = false, sizes = '(max-width: 760px) 100vw, 520px', className, onError }) {
   if (!media) return null;
   return <img
     className={className}
@@ -10,6 +10,7 @@ export default function ParkPhoto({ media, cover = false, sizes = '(max-width: 7
     width={media.width ?? 1400}
     height={media.height ?? 930}
     loading={cover ? 'eager' : 'lazy'}
+    onError={onError}
     fetchpriority={cover ? 'high' : undefined}
     decoding="async"
     alt={media.alt}

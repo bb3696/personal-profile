@@ -35,12 +35,13 @@ export function getStateProgress(ids) {
 
 export function pickStateEntries(entries, { query = '', region = 'all', visitedOnly = false, selected }) {
   const needle = query.trim().toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ');
+  const exact = entries.find(entry => entry.abbr.toLowerCase() === needle);
   const searchableTokens = {
     '11': ['washington dc', 'dc'],
     '44': ['rhode island'],
   };
   return entries.filter((entry) => {
-    const matchesQuery = !needle || entry.name.toLowerCase().includes(needle) || entry.abbr.toLowerCase() === needle
+    const matchesQuery = exact ? entry === exact : !needle || entry.name.toLowerCase().includes(needle)
       || searchableTokens[entry.id]?.some((term) => term.includes(needle));
     return matchesQuery && (region === 'all' || entry.region === region) && (!visitedOnly || selected.has(entry.id));
   });

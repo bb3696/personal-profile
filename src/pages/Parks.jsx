@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, Compass, Download, MapPin, Plus, Search } from 'lucide-react';
 import AtlasShell from '../atlas/AtlasShell';
 import { PARK_COVER_SIZES } from '../data/parkCover';
@@ -8,11 +8,10 @@ import ParkPlot from '../atlas/parks/ParkPlot';
 import { filterParkRows, formatCoordinates, PARK_REGIONS, parkRows, parkStates, stateName, TONY_PARK_COUNT } from '../atlas/parks/parkModel';
 import useParkLedger from '../atlas/parks/useParkLedger';
 import { DEFAULT_VISITED } from '../data/parkList';
-import { usePrintMode } from '../hooks/usePrintMode';
+import { getParkThumbnailPath } from '../utils/parkImages';
+import LogViews from '../atlas/LogViews';
 import '../atlas/parks/parksAtlas.css';
 
-const PrintModal = lazy(() => import('../components/common/PrintModal'));
-const ParksPrintView = lazy(() => import('../components/ParksPrintView'));
 const initialFilters = { search: '', status: '', region: '', state: '', sort: 'az' };
 const PARK_COUNT = parkRows.length;
 const COVER_NAME = 'Yosemite';
@@ -80,7 +79,23 @@ function ParkFilterBar({ filters, setFilter, resultCount, clearFilters }) {
   );
 }
 
-function ParkDossier({ park, visited, isPreview, onToggle, panelRef }) {
+function ParkDossierImage({ name }) {
+  const [failed, setFailed] = useState(false);
+  const media = failed ? null : PARK_MEDIA[name];
+  return (
+    <figure className="park-dossier-plate">
+      {media ? (
+        <ParkPhoto media={media} sizes="(max-width: 720px) 44vw, (max-width: 1080px) 35vw, min(28vw, 440px)"
+          onError={() => setFailed(true)} />
+      ) : (
+        <img src={getParkThumbnailPath(name)} alt={`Illustration of ${name} National Park`} />
+      )}
+      <figcaption>{media ? <ParkPhotoCredit media={media} /> : 'Park illustration'}</figcaption>
+    </figure>
+  );
+}
+
+function ParkDossier({ park, visited, isPreview, onToggle, panelRef, onPersonal }) {
   if (!park) return (
     <aside className="park-dossier park-dossier--empty" aria-label="Park details">
       <Compass size={36} aria-hidden="true" />
@@ -88,27 +103,23 @@ function ParkDossier({ park, visited, isPreview, onToggle, panelRef }) {
       <p>Try a different park name or broaden the location and visit filters.</p>
     </aside>
   );
-  const media = PARK_MEDIA[park.name];
   return (
     <aside className="park-dossier" aria-labelledby="park-dossier-title" ref={panelRef} tabIndex={-1}>
-      {media ? (
-        <figure className="park-dossier-plate">
-          <ParkPhoto media={media} sizes="(max-width: 790px) 65vw, 380px" />
-          <figcaption><ParkPhotoCredit media={media} /></figcaption>
-        </figure>
-      ) : (
-        <div className="park-dossier-ornament" aria-hidden="true"><Compass size={48} strokeWidth={0.8} /><span>{String(park.index).padStart(2, '0')} / {PARK_COUNT}</span></div>
-      )}
+      <ParkDossierImage key={park.name} name={park.name} />
       <div className="park-dossier-copy">
         <p className="parks-eyebrow">Park record {String(park.index).padStart(2, '0')}</p>
         <h3 id="park-dossier-title">{park.name}</h3>
         <p className="park-dossier-place"><MapPin size={15} aria-hidden="true" /> {park.states?.map(stateName).join(' · ')}</p>
         <p className="park-dossier-coords">{formatCoordinates(park.coordinates)}</p>
         <div className="park-dossier-actions">
-          <button className={`parks-button${visited ? ' parks-button--logged' : ''}`} type="button" onClick={() => onToggle(park.name)}>{visited ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{visited ? 'Remove visit' : 'Log a visit'}</button>
+          {isPreview ? (
+            <button className="parks-button" type="button" onClick={onPersonal}>Switch to my log</button>
+          ) : (
+            <button className={`parks-button${visited ? ' parks-button--logged' : ''}`} type="button" onClick={() => onToggle(park.name)}>{visited ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}{visited ? 'Remove visit' : 'Log a visit'}</button>
+          )}
           {park.code && <a className="parks-text-button park-nps" href={`https://www.nps.gov/${park.code}/index.htm`} target="_blank" rel="noreferrer">Park guide <ArrowUpRight size={14} aria-hidden="true" /></a>}
         </div>
-        {isPreview && <p className="park-dossier-note">Editing copies this preview into your browser’s log.</p>}
+        {isPreview && <p className="park-dossier-note">{visited ? 'Visited by Tony' : 'Not in Tony’s log'}</p>}
       </div>
     </aside>
   );
@@ -143,7 +154,18 @@ function ParkIndex({ parks, selectedName, visited, onSelect, sort, onSort }) {
   );
 }
 
-function ParkPassport({ ledger, print, selectPark }) {
+function ParkPassport({ ledger, selectPark }) {
+  const [exportState, setExportState] = useState('');
+  async function exportLog() {
+    setExportState('preparing');
+    try {
+      const { downloadParkAtlas } = await import('../atlas/parks/exportParkAtlas');
+      await downloadParkAtlas(ledger.visited, ledger.isPreview);
+      setExportState('saved');
+    } catch {
+      setExportState('failed');
+    }
+  }
   const logged = parkRows.filter(({ name }) => ledger.visited.has(name));
   const stampGroups = PARK_REGIONS.flatMap(([region]) => {
     const regionParks = parkRows.filter((park) => park.regions.includes(region));
@@ -161,15 +183,18 @@ function ParkPassport({ ledger, print, selectPark }) {
         <div className="passport-counter" aria-live="polite"><strong>{logged.length}</strong><span>of {PARK_COUNT} logged<br />{ledger.isPreview ? 'Tony’s log · preview' : 'My browser log'}</span></div>
         <meter className="passport-meter" value={logged.length} min="0" max={PARK_COUNT} aria-label={`${logged.length} of ${PARK_COUNT} parks logged`} />
         <div className="parks-passport-actions">
-          <button type="button" className="parks-outline-button" onClick={() => print.openPrint()} disabled={print.isPrintOpen}><Download size={16} aria-hidden="true" /> {print.isPrintOpen ? 'Preparing PNG…' : 'Export PNG'}</button>
-          <details className="parks-log-options">
+          <button type="button" className="parks-outline-button" onClick={exportLog} disabled={exportState === 'preparing'}><Download size={16} aria-hidden="true" /> {exportState === 'preparing' ? 'Preparing PNG…' : 'Export PNG'}</button>
+          {exportState === 'failed' && <p role="alert">PNG export failed. Please try again.</p>}
+          {exportState === 'saved' && <span role="status" className="sr-only">PNG download started.</span>}
+          {ledger.isPreview ? <button type="button" className="parks-outline-button" onClick={() => ledger.setPreview(false)}>Switch to my log</button> : <details className="parks-log-options">
             <summary>Manage visit log</summary>
-            <p>{ledger.isPreview ? 'A preview of Tony’s saved parks. Starting a log saves changes in this browser, not to Tony’s record.' : 'Visit changes are stored in this browser only.'}</p>
+            <p>Visit changes are stored in this browser only.</p>
             <button type="button" onClick={ledger.addTony}>Add Tony’s {TONY_PARK_COUNT} parks</button>
-            {!askClear ? <button type="button" onClick={() => setAskClear(true)}>{ledger.isPreview ? 'Start an empty log' : 'Clear this log'}</button> : (
+            {!askClear ? <button type="button" onClick={() => setAskClear(true)}>Clear this log</button> : (
               <div role="group" aria-label="Confirm clear"><p>This clears all local park marks.</p><button type="button" onClick={() => { ledger.clear(); setAskClear(false); }}>Clear all park marks</button><button type="button" onClick={() => setAskClear(false)}>Cancel</button></div>
             )}
-          </details>
+            {ledger.undo && <button type="button" onClick={ledger.undo}>Undo last change</button>}
+          </details>}
         </div>
         {!ledger.persisted && <p role="status" className="parks-save-warning">Storage is unavailable. Changes will last only for this page session.</p>}
       </div>
@@ -219,7 +244,6 @@ export default function Parks() {
   const [preferredName, setPreferredName] = useState(COVER_NAME);
   const [zoom, setZoom] = useState(1);
   const ledger = useParkLedger();
-  const print = usePrintMode();
   const panelRef = useRef(null);
   const pendingFocus = useRef(0);
   const matches = useMemo(() => filterParkRows(parkRows, ledger.visited, filters), [ledger.visited, filters]);
@@ -239,7 +263,6 @@ export default function Parks() {
 
   return (
     <AtlasShell folio="01" subtitle="National parks" variant="parks">
-      {print.isPrintOpen && <Suspense fallback={null}><PrintModal onClose={print.closePrint} open title="National parks export"><ParksPrintView visitedParks={ledger.visited} /></PrintModal></Suspense>}
       <div className="parks-atlas">
         <ParkCover />
         <div className="parks-summary">
@@ -252,15 +275,21 @@ export default function Parks() {
             <div><p className="parks-eyebrow">01 / The atlas</p><h2 id="park-atlas-title">Where the land changes.</h2></div>
             <p>Follow the markers from coast to coast. Select a park to see its location and log a visit.</p>
           </div>
+          <LogViews preview={ledger.isPreview} unsaved={!ledger.persisted} onChange={preview => {
+            ledger.setPreview(preview);
+            setFilter('status', '');
+          }} />
           <ParkFilterBar filters={filters} setFilter={setFilter} resultCount={matches.length} clearFilters={() => { setFilters(initialFilters); setZoom(1); }} />
           <div className="parks-atlas-spread">
             <ParkPlot parks={matches} selectedName={selected?.name} visited={ledger.visited} onSelect={selectPark} zoom={zoom} setZoom={setZoom} />
-            <ParkDossier park={selected} visited={ledger.visited.has(selected?.name)} isPreview={ledger.isPreview} onToggle={ledger.toggle} panelRef={panelRef} />
+            <ParkDossier park={selected} visited={ledger.visited.has(selected?.name)} isPreview={ledger.isPreview}
+              onPersonal={() => { ledger.setPreview(false); setFilter('status', ''); setPreferredName(selected.name); }}
+              onToggle={name => { ledger.toggle(name); setFilter('status', ''); setPreferredName(name); }} panelRef={panelRef} />
           </div>
           <p className="parks-map-note">Markers are representative locations. Alaska, Hawai‘i, American Samoa and the U.S. Virgin Islands are inset at different scales.</p>
           <ParkIndex parks={matches} visited={ledger.visited} selectedName={selected?.name} onSelect={(name) => selectPark(name, true)} sort={filters.sort} onSort={(value) => setFilter('sort', value)} />
         </section>
-        <ParkPassport ledger={ledger} print={print} selectPark={(name) => selectPark(name, true, true)} />
+        <ParkPassport ledger={ledger} selectPark={(name) => selectPark(name, true, true)} />
         <ParkGallery selectPark={(name) => selectPark(name, true, true)} />
       </div>
     </AtlasShell>

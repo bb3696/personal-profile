@@ -41,7 +41,7 @@ export default function AtlasShell({ variant, folio, subtitle, children }) {
             {subtitle}
           </span>
           <nav className="atlas-mastnav" aria-label="Travel atlas navigation">
-            <NavLink to="/projects" end>
+            <NavLink to="/#travel-log" end>
               Index
             </NavLink>
             <NavLink to="/parks">Parks</NavLink>

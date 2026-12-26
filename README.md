@@ -1,61 +1,41 @@
-# 🌎 Personal Profile - National Park Explorer
+# Tony Yang · Personal portfolio
 
-A clean and responsive React + Vite portfolio site with an interactive showcase of U.S. National Parks and personal profile info.
+[tonyyang972.com](https://tonyyang972.com) uses React, Vite and React Router. The build produces a static site for Amplify Hosting or GitHub Pages. There is no application server, database or sign-in service.
 
-[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-online-success?style=flat&logo=github)](https://bb3696.github.io/personal-profile/)
-[![Built with Vite](https://img.shields.io/badge/Vite-React-blueviolet?logo=vite)](https://vitejs.dev/)
-[![Deploy](https://img.shields.io/github/deployments/bb3696/personal-profile/github-pages)](https://github.com/bb3696/personal-profile)
+| Path | Contents |
+| --- | --- |
+| `/` | Engineering experience, technical background, contact links and travel atlases |
+| `/projects` | Live links to Riverline Poker, Industrial Horizon Worlds and Gallery, plus the File Upload Platform backend case study |
+| `/parks` | National park map, park index, visit log and PNG passport |
+| `/usmap` | State map, regional coverage, place index and PNG export |
 
----
+## Development
 
-## 📸 Features
+Use Node.js 22.12+ or Node.js 24 and npm. Run these commands at the repository root.
 
-- 🎨 Responsive personal homepage (React + CSS)
-- 🗺️ Interactive National Park explorer (`/parks`)
-- 📍  U.S. state visitation map (`/usmap`)
-- 🔍 Search & filter parks with smooth animation
-- ✅ Visited parks tracking (localStorage)
-- 🌐 Deployed on GitHub Pages / AWS Amplify
-
----
-
-## 🚀 Tech Stack
-
-- [React 18](https://react.dev)
-- [Vite](https://vitejs.dev)
-- React Router DOM
-- Lucide React
-- D3.js + TopoJSON (map rendering)
-- LocalStorage
-- GitHub Pages
-
----
-
-## 🛠️ Local Setup
-
-```bash
-git clone https://github.com/bb3696/personal-profile.git
-cd personal-profile
-npm install
+```sh
+npm ci
 npm run dev
+npm run lint
+npm test
 ```
 
-## 📦 Deployment
+`npm run e2e` builds the production site and runs Playwright against a local static server. It uses installed Google Chrome by default. To use Playwright Chromium, run `npx playwright install chromium` and set `CHROME_CHANNEL=chromium`. Run `VITE_BASE_URL=/ npm run e2e` to test the custom-domain build. The [atlas browser checks](qa/atlas/README.md) also cover touch, keyboard map controls, PNG downloads and five viewport sizes.
 
-### GitHub Pages
-默认配置，直接运行：
-```bash
-npm run build
-npm run deploy
-```
+## Build and hosting
 
-### AWS Amplify
-项目已包含 `amplify.yml` 配置文件。在 AWS Amplify Console 中：
-1. 连接你的 GitHub 仓库
-2. Amplify 会自动检测 `amplify.yml` 并使用根路径 (`/`) 构建
-3. 如需手动设置环境变量，在 Amplify Console → App settings → Environment variables 添加：
-   - `VITE_BASE_URL` = `/`
+| Host | Build command | Public base |
+| --- | --- | --- |
+| Amplify Hosting | `VITE_BASE_URL=/ npm run build` | `/` |
+| GitHub Pages | `npm run build` | `/personal-profile/` |
 
-**注意**：`dist/index.html` 中的资源路径会根据 `VITE_BASE_URL` 自动调整：
-- GitHub Pages: `/personal-profile/assets/...`
-- AWS Amplify: `/assets/...`
+For a local production preview, run `npm run preview` with the same `VITE_BASE_URL` as the build. Publish only `dist/`. The `dist-ssr/` directory contains build tools. The build pre-renders the portfolio and projects pages, generates the travel entry points and 404 document, and prepares the park PNG thumbnails. Running Vite by itself skips these steps.
+
+Use the emitted route directories for direct links and configure unknown URLs to serve `404.html` with HTTP 404. The existing Amplify Hosting configuration uses [amplify.yml](amplify.yml) for the build and [customHttp.yml](customHttp.yml) for [response headers](https://docs.aws.amazon.com/amplify/latest/userguide/custom-headers.html). Verify the headers and error response on the chosen host after a deployment. The Jenkins pipeline checks and archives the site. It does not publish it.
+
+## Maintaining the site
+
+- Update contact destinations in `src/data/profile.js`, the experience in `src/pages/Home.jsx` and the project list in `src/pages/Projects.jsx`. Page titles and descriptions live in `src/data/routeMetadata.js`.
+- Tony’s published visits come from `src/data/parkList.js` and `src/data/stateList.js`. Washington, D.C. is tracked separately from the 50 states. The two log views never merge automatically.
+- Personal visits use the existing browser keys `visited_<park name>`, `parks-ledger-personal-v1` and `visitedStates`. They stay on the current origin. When browser storage is unavailable, edits remain in memory until a reload. Exports use the full active log, independent of filters.
+- See [atlas data and credits](docs/atlas-sources.md) for the licensed photos, fonts and map data. The technology and social icons are from Devicon 2.18.0 under its [MIT license](src/assets/devicon/LICENSE). Park illustration originals stay in `public/thumbnails`. The build publishes only thumbnails used by the passport.

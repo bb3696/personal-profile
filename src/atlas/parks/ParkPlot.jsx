@@ -21,7 +21,7 @@ export default function ParkPlot({ parks, selectedName, visited, onSelect, zoom,
   const focusableName = visibleParks.some(({ name }) => name === activeName) ? activeName
     : visibleParks.some(({ name }) => name === selectedName) ? selectedName : visibleParks[0]?.name;
   const captionName = visibleParks.some(({ name }) => name === hoveredName) ? hoveredName : selectedName;
-  const anchor = resolvedMarkers.get(selectedName);
+  const anchor = resolvedMarkers.get(activeName || selectedName);
   const markers = [...visibleParks].sort((a, b) => Number(a.name === captionName) - Number(b.name === captionName));
 
   function handleMarkerKey(event, parkName) {
@@ -76,7 +76,7 @@ export default function ParkPlot({ parks, selectedName, visited, onSelect, zoom,
                 onClick={() => onSelect(name)}
                 onKeyDown={(event) => handleMarkerKey(event, name)}
                 onFocus={() => { setActiveName(name); setHoveredName(name); }}
-                onBlur={() => setHoveredName(null)}
+                onBlur={() => { setActiveName(null); setHoveredName(null); }}
                 onPointerEnter={() => setHoveredName(name)}
                 onPointerLeave={() => setHoveredName(null)}
               >

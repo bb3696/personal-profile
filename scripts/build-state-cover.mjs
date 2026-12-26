@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { feature } from 'topojson-client';
-import { geoAlbersUsa, geoPath } from 'd3';
+import { geoAlbersUsa, geoPath } from 'd3-geo';
 import { TONY_STATE_IDS, STATE_BY_ID } from '../src/atlas/states/stateAtlasData.js';
 const topo = JSON.parse(readFileSync(new URL('../src/atlas/data/states-10m.json', import.meta.url)));
 // Simplify each shared arc once at thumbnail scale, so neighboring state borders still coincide.

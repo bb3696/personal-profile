@@ -30,7 +30,8 @@ pipeline {
 
     stage('Test') {
       steps {
-        sh 'npm test --if-present -- --ci'
+        sh 'npm run lint'
+        sh 'npm test'
       }
     }
 

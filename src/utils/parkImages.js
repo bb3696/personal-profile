@@ -1,6 +1,7 @@
-const PARK_THUMBNAIL_VERSION = '2d-20260615';
+const PARK_THUMBNAIL_VERSION = 'illustrated-520-v1';
 
 export function getParkThumbnailFilename(name) {
+  if (name === 'Chiricahua') return 'Chiricahua_National_Monument.jpg';
   return `${name
     .replace(/’/g, '')
     .replace(/[^\w\s]/g, '')
